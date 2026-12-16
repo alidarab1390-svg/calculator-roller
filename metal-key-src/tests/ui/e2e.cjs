@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1366, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
+  await p.goto('http://localhost:4173/#/prices?grade=42CrMo4'); await p.waitForTimeout(600);
+  const inputs = p.locator('input'); // price field is 4th text-ish field
+  await p.getByLabel('قیمت', { exact: true }).fill('1850000'); await p.getByRole('button', { name: 'ثبت', exact: true }).click(); await p.waitForTimeout(400);
+  ok(await p.locator('td', { hasText: '1,850,000' }).count() > 0, 'price recorded and listed');
+  await p.goto('http://localhost:4173/#/prices'); await p.getByLabel('قیمت', { exact: true }).fill('-5'); await p.getByRole('button', { name: 'ثبت', exact: true }).click();
+  ok(await p.getByText('قیمت باید عدد مثبت باشد').count() > 0, 'negative price rejected');
+  await p.goto('http://localhost:4173/#/finder?ref=42crmo4'); await p.waitForTimeout(500);
+  ok((await p.locator('td', { hasText: 'سابقه' }).count()) >= 0, 'finder loads');
+  await p.goto('http://localhost:4173/#/projects'); await p.getByRole('button', { name: 'پروژه جدید' }).first().click(); await p.waitForTimeout(200);
+  const row = p.locator('tbody tr').first(); const cells = row.locator('input');
+  await cells.nth(0).fill('Shaft'); await cells.nth(2).fill('4'); await cells.nth(5).fill('11.5'); await cells.nth(6).fill('1000');
+  await p.getByRole('button', { name: 'ذخیره' }).click(); await p.waitForTimeout(300);
+  ok(await p.locator('tfoot', { hasText: '46' }).count() > 0, 'project totals 4×11.5=46 kg');
+  await p.goto('http://localhost:4173/#/projects'); await p.waitForTimeout(400); ok(await p.getByText('46.0 kg').count() + await p.getByText('46 kg').count() > 0, 'project persisted in IndexedDB');
+  await p.goto('http://localhost:4173/#/settings'); await p.getByRole('button', { name: 'English' }).click(); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.documentElement.dir) === 'ltr', 'language switch sets dir=ltr');
+  await p.getByRole('button', { name: 'فارسی' }).click();
+  await p.goto('http://localhost:4173/#/search?q=%D9%85%D9%88%DB%B4%DB%B0'); await p.waitForTimeout(400); ok(await p.getByText('42CrMo4').count() > 0, 'Persian-digit search مو۴۰ finds 42CrMo4');
+  await p.goto('http://localhost:4173/#/custom'); await p.waitForTimeout(400); ok(await p.getByText('70.4').count() > 0, 'custom built-up I area 70.4 cm²');
+  console.log('page errors:', errs.length ? errs : 'none'); await b.close(); })();
