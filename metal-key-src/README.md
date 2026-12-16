@@ -13,6 +13,7 @@ npm run dev        # توسعه
 npm test           # تست‌های موتور محاسبات (vitest)
 npm run build      # خروجی در ../metal-key
 npm run preview    # سرو خروجی روی http://localhost:4173
+npm run build:single  # یک فایل HTML مستقل در dist-single/index.html (بدون سرور)
 ```
 
 تست‌های رابط کاربری (نیازمند `npm run preview` در حال اجرا و Playwright):
