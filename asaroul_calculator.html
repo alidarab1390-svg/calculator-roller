@@ -6399,6 +6399,8 @@ window.rstdCloseModal=function(){document.getElementById('rstd_modal').classList
 window.rstdOpenEdit=function(id,asCopy){
   const r=id?Object.assign({},find(id)):{cat:isMix()?'carry':CURCAT,reqDate:new Date().toLocaleDateString('fa-IR')};
   const isNew=!id||asCopy;
+  /* v11.17: در کپی، مقادیری که فقط مال همان سایز استاندارد است منتقل نشود */
+  if(asCopy) ['code','wt','wr','cap'].forEach(k=>delete r[k]);
   document.getElementById('rstd_modal_title').textContent=isNew?'➕ افزودن ردیف استاندارد':'✏️ ویرایش ردیف';
   const inp=([k,l,t])=>{
     if(k==='cat') return `<div><label>${l}</label><select id="rstdE_cat">${CATS.map(c=>`<option value="${c.k}" ${r.cat===c.k?'selected':''}>${c.t}</option>`).join('')}</select></div>`;
@@ -6410,6 +6412,19 @@ window.rstdOpenEdit=function(id,asCopy){
     <p style="font-size:.74rem;color:var(--text2);margin-top:8px">با انتخاب سری (مثلاً PSV2)، d، ch، بلبرینگ و سطح کاری خودکار پر می‌شود. اگر C و A خالی بمانند، از B محاسبه می‌شوند.</p>`;
   document.getElementById('rstd_modal_foot').innerHTML=`<button class="btn btn-primary btn-sm" onclick="rstdSaveEdit('${isNew?'':encodeURIComponent(r.id)}')">💾 ذخیره</button><button class="btn btn-sm rstd-btn2" onclick="rstdCloseModal()">انصراف</button>`;
   const body=document.getElementById('rstd_modal_body');
+  /* v11.17: با تغییر B، مقادیر C و A به همان اندازه جابه‌جا شوند (مگر اینکه دستی تغییر داده شده باشند) */
+  const gv=k=>{const el=document.getElementById('rstdE_'+k); return el?parseFloat(el.value):NaN;};
+  const b0=gv('B'), offs={}, touched={};
+  ['C','A'].forEach(k=>{
+    const v=gv(k); if(isFinite(b0)&&isFinite(v)) offs[k]=v-b0;
+    const el=document.getElementById('rstdE_'+k); if(el) el.addEventListener('input',()=>{touched[k]=true;});
+  });
+  const bEl=document.getElementById('rstdE_B');
+  if(bEl) bEl.addEventListener('input',()=>{
+    const b=parseFloat(bEl.value); if(!isFinite(b)) return;
+    Object.keys(offs).forEach(k=>{ if(touched[k]) return; const el=document.getElementById('rstdE_'+k); if(el) el.value=+(b+offs[k]).toFixed(1); });
+  });
+  if(Object.keys(offs).length) body.insertAdjacentHTML('beforeend','<p style="font-size:.74rem;color:var(--text2);margin-top:4px">با تغییر B، مقادیر C و A به همان اندازه تغییر می‌کنند؛ اگر C یا A را دستی عوض کنید، دیگر خودکار تغییر نمی‌کند.</p>');
   body.insertAdjacentHTML('beforeend','<div id="rstd_check"></div>');
   body.oninput=body.onchange=rstdLiveCheck;
   rstdLiveCheck();
@@ -6432,6 +6447,11 @@ window.rstdSaveEdit=async function(id){
   if(o.B&&o.C==null) o.C=o.B+8;
   if(o.B&&o.A==null&&o.cat!=='guide') o.A=o.B+((S&&S.addA)||(o.d>=25?32:26));
   if(o.oe&&o.ri==null&&o.D) o.ri=o.D;
+  /* v11.17: ذخیره رولیکِ غیرقابل‌ساخت فقط با تأیید */
+  try{
+    const ce=checkRoller(o).err.map(x=>String(x).replace(/<[^>]*>/g,''));
+    if(ce.length && !confirmSafe('❌ تداخل ابعادی — با این اعداد قابل ساخت نیست:\n• '+ce.join('\n• ')+'\n\nبا این حال ذخیره شود؟')) return;
+  }catch(e){ console.error(e); }
   const st=load();
   if(id){
     const rid=decodeURIComponent(id);
