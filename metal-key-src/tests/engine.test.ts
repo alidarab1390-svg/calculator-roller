@@ -219,3 +219,39 @@ describe('material bank 2026-12-17-b', () => {
     for (const m of MATERIALS) expect(familyPath(m.family).length, m.id).toBeGreaterThan(0);
   });
 });
+
+describe('full material bank audit', () => {
+  it('every grade is findable by its name and by each designation', async () => {
+    const { searchAll } = await import('../src/data/index');
+    const miss: string[] = [];
+    for (const m of MATERIALS) {
+      const top = (q: string) => searchAll(q, 400).filter((h: any) => h.item.kind === 'material').slice(0, 10).map((h: any) => h.item.m.id);
+      if (!top(m.name).includes(m.id)) miss.push(`${m.id} by name "${m.name}"`);
+      for (const d of m.designations) if (!top(d.value).includes(m.id)) miss.push(`${m.id} by ${d.sys} "${d.value}"`);
+    }
+    expect(miss).toEqual([]);
+  });
+  it('every grade has consistent data and every source / equivalence reference resolves', async () => {
+    const { SOURCES } = await import('../src/data/sources');
+    const { EQUIVALENCES } = await import('../src/data/equivalents');
+    const ids = new Set(MATERIALS.map(m => m.id)); const bad: string[] = [];
+    for (const m of MATERIALS) {
+      if (!m.name || !m.designations.length) bad.push(m.id + ' no name/designation');
+      if (m.density && !(m.density.value > 1000 && m.density.value < 25000)) bad.push(m.id + ' density ' + m.density.value);
+      if (m.chem) {
+        if (!SOURCES[m.chem.source]) bad.push(m.id + ' chem source ' + m.chem.source);
+        for (const [el, l] of Object.entries(m.chem.limits)) {
+          if (l.min !== undefined && l.max !== undefined && l.min > l.max) bad.push(`${m.id} ${el} min>max`);
+          if ((l.max ?? 0) > 100 || (l.min ?? 0) < 0) bad.push(`${m.id} ${el} out of 0-100`);
+        }
+      }
+      for (const k of m.mech ?? []) {
+        if (!SOURCES[k.source]) bad.push(m.id + ' mech source ' + k.source);
+        if (k.Rm && k.Rm[1] !== undefined && k.Rm[0] > k.Rm[1]) bad.push(m.id + ' Rm min>max');
+        if (k.Re && k.Rm && k.Re > (k.Rm[1] ?? k.Rm[0]) ) bad.push(m.id + ' Re>Rm ' + k.condition);
+      }
+    }
+    for (const e of EQUIVALENCES) { if (!ids.has(e.a)) bad.push('eq a ' + e.a); if (!ids.has(e.b)) bad.push('eq b ' + e.b); }
+    expect(bad).toEqual([]);
+  });
+});

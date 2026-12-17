@@ -111,7 +111,7 @@ function ReverseSection() {
     </Card>
     <div className="space-y-3">{cands.map(({ p, ds, err, ok }, i) => { const r = buildSection(p.family, p.params);
       return <div key={p.id} className="card p-3 flex gap-4 items-center"><div className="rounded bg-bg2 p-1.5"><Thumb loops={r.built.loops} size={56} /></div>
-        <div className="flex-1 min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="num text-tx2 text-xs">#{i + 1}</span><Link to={`/section/${p.series}/${p.id}`} className="text-acc font-medium"><Code>{p.name}</Code></Link><Chip tone={ok ? 'ok' : 'warn'}>{ok ? L('در تلرانس', 'within tol.') : L('خارج از تلرانس', 'outside tol.')}</Chip></div>
+        <div className="flex-1 min-w-0"><div className="flex items-center gap-2 flex-wrap"><span className="num text-tx2 text-xs">#{i + 1}</span><Link to={`/section/${p.series}/${encodeURIComponent(p.id)}`} className="text-acc font-medium"><Code>{p.name}</Code></Link><Chip tone={ok ? 'ok' : 'warn'}>{ok ? L('در تلرانس', 'within tol.') : L('خارج از تلرانس', 'outside tol.')}</Chip></div>
           <div className="flex flex-wrap gap-x-4 text-xs mt-1">{ds.map(d => <span key={d.k}><Code>{d.k}</Code> {d.ref} → {d.v} <span className={Math.abs(d.pct) > +tol ? 'text-bad' : 'text-tx2'}>({d.pct >= 0 ? '+' : ''}{f(d.pct, 1)}%)</span></span>)}</div></div>
         <div className="text-end text-xs"><div className="num">{p.catMass ?? f(r.props.A * 7.85e-3, 2)} kg/m</div><div className="text-tx2">RMS {f(err, 1)}%</div></div></div>; })}
       {!cands.length && <p className="muted">{L('مقطعی یافت نشد', 'No candidates')}</p>}

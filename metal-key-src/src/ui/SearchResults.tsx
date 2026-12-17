@@ -32,7 +32,7 @@ export function SearchResults({ q, onPick, limit = 20 }: { q: string; onPick?: (
               <div className="text-[11px] text-tx2 break-words leading-5">{fam}{h.kind !== 'exact' && h.kind !== 'family' && <> · {L('مطابقت با', 'matched')} <bdi className="code">{h.matched}</bdi></>}</div></div>
             <Chip tone={k[2] as any}>{L(k[0], k[1])}</Chip></Link>; }
         const p = h.item.p;
-        return <Link key={i} to={`/section/${p.series}/${p.id}`} onClick={done} className="flex items-center gap-3 px-3 py-2.5 hover:bg-elev">
+        return <Link key={i} to={`/section/${p.series}/${encodeURIComponent(p.id)}`} onClick={done} className="flex items-center gap-3 px-3 py-2.5 hover:bg-elev">
           <Shapes size={16} className="text-acc2 shrink-0" /><div className="flex-1"><Code className="text-sm">{p.name}</Code><div className="text-[11px] text-tx2">{p.series}{p.catMass ? ` · ${p.catMass} kg/m` : ''}</div></div><Chip tone={k[2] as any}>{L(k[0], k[1])}</Chip></Link>;
       })}
     </div>

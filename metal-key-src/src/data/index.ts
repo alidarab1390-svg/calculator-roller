@@ -6,7 +6,7 @@ import { buildIndex, search, type Hit } from '../engine/search';
 import type { Material, Equivalence } from './types';
 import type { ProfileSize } from './profiles';
 
-export const DB_VERSION = '2026.12.17-a';
+export const DB_VERSION = '2026.12.17-b';
 export const DB_DATE = '2026-12-17';
 export const matById = new Map(MATERIALS.map(m => [m.id, m]));
 export const getMat = (id: string) => matById.get(id);

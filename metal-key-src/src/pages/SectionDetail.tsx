@@ -22,7 +22,7 @@ export default function SectionDetail() {
   const [hl, setHl] = useState<string | null>(null); const [len, setLen] = useState(1500); const [mat, setMat] = useState('g-steel'); const [mtab, setMtab] = useState<'list' | 'view' | 'props'>('view');
   const [filter, setFilter] = useState('');
   const r = useMemo(() => p && buildSection(p.family, p.params), [p]);
-  useEffect(() => { if (p) logHistory({ kind: 'view', label: p.name, route: `/section/${series}/${p.id}` }); }, [p, series]);
+  useEffect(() => { if (p) logHistory({ kind: 'view', label: p.name, route: `/section/${series}/${encodeURIComponent(p.id)}` }); }, [p, series]);
   if (!S || !p || !r) return <Empty title={L('مقطع پیدا نشد', 'Section not found')} />;
   const F = FAMILIES[p.family];
   const finish = mat.startsWith('g-') ? ({ 'g-ss': 'brushed', 'g-al': 'aluminium', 'g-ci': 'castiron', 'g-cu': 'copper', 'g-br': 'brass' } as any)[mat] ?? 'carbon' : finishForFamily(familyOf(mat));
@@ -31,7 +31,7 @@ export default function SectionDetail() {
   const list = <Card pad={false} title={<span className="flex items-center gap-2">{L(S.fa, S.en)}</span>} actions={<button className="btn-ghost !h-8 !px-2" onClick={exportTable} title="CSV"><Download size={15} /></button>}>
     <div className="px-3 pb-2"><input className="input !h-9" placeholder={L('فیلتر سایز…', 'Filter…')} value={filter} onChange={e => setFilter(e.target.value)} /></div>
     <div className="max-h-[560px] overflow-auto scroll-thin"><table className="tbl"><thead><tr><th>{L('سایز', 'Size')}</th>{F.params.slice(0, 2).map(x => <th key={x.key} className="code">{x.key}</th>)}<th>kg/m</th></tr></thead>
-      <tbody>{sizes.filter(z => z.name.toLowerCase().includes(filter.toLowerCase())).map(z => <tr key={z.id} onClick={() => { nav(`/section/${series}/${z.id}`, { replace: true }); setMtab('view'); }} className={`cursor-pointer ${z.id === p.id ? '!bg-acc/12 text-acc' : ''}`}>
+      <tbody>{sizes.filter(z => z.name.toLowerCase().includes(filter.toLowerCase())).map(z => <tr key={z.id} onClick={() => { nav(`/section/${series}/${encodeURIComponent(z.id)}`, { replace: true }); setMtab('view'); }} className={`cursor-pointer ${z.id === p.id ? '!bg-acc/12 text-acc' : ''}`}>
         <td className="code">{z.name.replace(series + ' ', '')}</td>{F.params.slice(0, 2).map(x => <td key={x.key} className="num">{z.params[x.key]}</td>)}<td className="num">{z.catMass ?? fmt(buildSection(z.family, z.params).props.A * 7.85e-3, 2)}</td></tr>)}</tbody></table></div>
   </Card>;
   const view = <div className="space-y-3">

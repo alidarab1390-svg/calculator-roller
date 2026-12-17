@@ -64,7 +64,8 @@ body { @apply bg-bg text-tx font-sans antialiased; font-feature-settings: "ss01"
   .print-head .ph-contact { font-size: 10px; line-height: 1.6; text-align: end; } .print-head .ph-contact span { color: #6b5a70; }
   .print-head .ph-title { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
   .print-head .ph-title h2 { margin: 0; font-size: 15px; color: #4A203B; font-weight: 800; } .print-head .ph-title span { font-size: 9.5px; color: #6b5a70; }
-  .print-foot { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #ddd0e2; padding-top: 4px; font-size: 9px; color: #4A203B; display: flex !important; justify-content: space-between; gap: 12px; background: #fff; }
+  .print-head .ph-prod { margin-top: 5px; padding: 3px 8px; background: #4A203B !important; color: #fff !important; font-size: 9.5px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-foot { margin-top: 14px; break-inside: avoid; border-top: 1px solid #ddd0e2; padding-top: 4px; font-size: 9px; color: #4A203B; display: flex !important; justify-content: space-between; gap: 12px; background: #fff; }
   .print-foot span:first-child { font-weight: 700; }
   .tbl th { background: #4A203B !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; position: static !important; }
   .tbl td { border: 1px solid #ddd0e2 !important; }
@@ -78,3 +79,4 @@ body { @apply bg-bg text-tx font-sans antialiased; font-feature-settings: "ss01"
 }
 @media print { .brand-mark { background-color: #4A203B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   aside, nav, .no-print { display: none !important; } body { background: #fff; color: #000; } .card { border-color: #ccc; } }
+.brand-fixed { background-color: #4A203B !important; }

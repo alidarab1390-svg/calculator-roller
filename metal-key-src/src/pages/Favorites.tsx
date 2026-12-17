@@ -8,7 +8,7 @@ import { PROFILES } from '../data';
 
 export default function Favorites() {
   const L = useL(); const list = useLive(() => db.favorites.orderBy('at').reverse().toArray(), [], []) ?? [];
-  const href = (k: string, kind: string) => { if (kind === 'material') return `/m/${k}`; const p = PROFILES.find(x => x.id === k); return p ? `/section/${p.series}/${p.id}` : '/sections'; };
+  const href = (k: string, kind: string) => { const parts = k.split('/'); if (kind === 'material') return `/m/${k.slice(2)}`; const id = parts.slice(2).join('/'); const p = PROFILES.find(x => x.id === id); return p ? `/section/${p.series}/${encodeURIComponent(p.id)}` : '/sections'; };
   return <>
     <PageHead icon={<Heart size={20} />} title={L('علاقه‌مندی‌ها', 'Favourites')} />
     {!list.length ? <Card><Empty icon={<Heart size={32} />} title={L('موردی ذخیره نشده', 'Nothing saved')} text={L('در صفحه هر متریال یا مقطع، دکمه قلب را بزنید.', 'Use the heart button on a material or section.')} /></Card>

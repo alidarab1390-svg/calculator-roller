@@ -13,7 +13,7 @@ function Toggle({ on, set, label }: { on: boolean; set: (v: boolean) => void; la
 export default function SettingsPage() {
   const L = useL(); const s = useSettings(); const [msg, setMsg] = useState<{ t: 'ok' | 'bad'; m: string } | null>(null);
   const seg = <T extends string>(v: T, opts: [T, string][], set: (v: T) => void) => <div className="flex rounded-lg border border-line overflow-hidden">{opts.map(([k, l]) => <button key={k} onClick={() => set(k)} className={`flex-1 h-9 text-sm ${v === k ? 'bg-acc text-white' : 'hover:bg-elev'}`}>{l}</button>)}</div>;
-  const backup = async () => { const d = await exportAll(); downloadText(`metal-key-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ ...d, settings: { lang: s.lang, theme: s.theme, digits: s.digits, company: s.company, companyEn: s.companyEn, website: s.website, phone: s.phone, email: s.email, address: s.address, reportFooter: s.reportFooter } }, null, 1), 'application/json'); };
+  const backup = async () => { const d = await exportAll(); downloadText(`metal-key-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ ...d, settings: { lang: s.lang, theme: s.theme, digits: s.digits, company: s.company, companyEn: s.companyEn, website: s.website, phone: s.phone, email: s.email, address: s.address, products: s.products, reportFooter: s.reportFooter } }, null, 1), 'application/json'); };
   const restore = async (f?: File) => {
     if (!f) return; if (f.size > 20 * 1024 * 1024) return setMsg({ t: 'bad', m: L('فایل بزرگ‌تر از ۲۰ مگابایت است', 'File > 20 MB') });
     try { const d = JSON.parse(await f.text()); await importAll(d); setMsg({ t: 'ok', m: L('بازیابی انجام شد (داده‌های هم‌کلید جایگزین شدند).', 'Restored (same keys overwritten).') }); }
@@ -38,9 +38,19 @@ export default function SettingsPage() {
           <Field type="text" label={L('تلفن', 'Phone')} value={s.phone} onChange={v => s.set({ phone: v.slice(0, 60) })} />
           <Field type="text" label={L('ایمیل', 'Email')} value={s.email} onChange={v => s.set({ email: v.slice(0, 80) })} />
           <Field type="text" label={L('نشانی', 'Address')} value={s.address} onChange={v => s.set({ address: v.slice(0, 160) })} />
+          <Field type="text" label={L('محصولات (در سربرگ گزارش)', 'Products (report header)')} value={s.products} onChange={v => s.set({ products: v.slice(0, 240) })} />
         </div>
         <Field type="text" className="mt-2" label={L('متن پاورقی گزارش', 'Report footer line')} value={s.reportFooter} onChange={v => s.set({ reportFooter: v.slice(0, 200) })} />
         <Toggle on={s.showLogo} set={v => s.set({ showLogo: v })} label={L('نمایش لوگو در گزارش', 'Show logo on reports')} />
+      </Card>
+      <Card title={L('نصب و استفاده آفلاین روی دستگاه', 'Install for offline use')}>
+        <ul className="text-sm space-y-2 leading-7 list-disc ps-5">
+          <li><b>iPhone / iPad:</b> {L('لینک برنامه را در Safari باز کنید ← دکمه اشتراک‌گذاری ← «Add to Home Screen». پس از یک بار باز شدن با اینترنت، بدون اینترنت هم کار می‌کند.', 'Open the link in Safari → Share → “Add to Home Screen”. After opening once online it works offline.')}</li>
+          <li><b>Android:</b> {L('در Chrome منوی ⋮ ← «Install app» یا «Add to Home screen».', 'In Chrome: ⋮ menu → “Install app” / “Add to Home screen”.')}</li>
+          <li><b>Windows / Linux / macOS:</b> {L('در Chrome یا Edge آیکون نصب در نوار آدرس (یا منو ← «Install ASAROLL METAL KEY»). برنامه در پنجره جدا و در منوی Start/برنامه‌ها اضافه می‌شود.', 'In Chrome or Edge use the install icon in the address bar (or menu → “Install”). It opens in its own window and appears in Start / applications.')}</li>
+          <li>{L('راه دیگر: فایل تکی ASAROLL-METAL-KEY.html را روی دستگاه ذخیره کنید و با مرورگر باز کنید؛ بدون نصب و بدون اینترنت کار می‌کند.', 'Alternative: save the single file ASAROLL-METAL-KEY.html and open it in a browser — no install or internet needed.')}</li>
+        </ul>
+        <Note>{L('داده‌های شخصی (پروژه، قیمت، تأمین‌کننده) فقط در همان مرورگر/دستگاه ذخیره می‌شوند؛ برای انتقال از «پشتیبان‌گیری» استفاده کنید.', 'Personal data stays in that browser/device; use Backup to move it.')}</Note>
       </Card>
       <Card title={L('پشتیبان‌گیری و بازیابی', 'Backup & restore')}>
         <p className="text-sm leading-7 mb-3">{L('علاقه‌مندی‌ها، تاریخچه، تأمین‌کنندگان، قیمت‌ها، پروژه‌ها و یادداشت‌ها فقط در حافظه همین مرورگر (IndexedDB) ذخیره می‌شوند. پاک‌کردن داده‌های مرورگر آن‌ها را حذف می‌کند؛ به‌طور منظم پشتیبان بگیرید.', 'Personal data lives only in this browser (IndexedDB). Back up regularly.')}</p>

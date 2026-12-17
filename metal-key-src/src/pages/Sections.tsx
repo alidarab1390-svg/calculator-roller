@@ -15,7 +15,7 @@ export default function Sections() {
     <PageHead icon={<Shapes size={20} />} title={L('بانک مقاطع و پروفیل‌ها', 'Industrial Sections & Profiles')} sub={L('هندسه واقعی و پارامتریک — خواص از هندسه محاسبه می‌شود؛ جرم کاتالوگ جداگانه نمایش داده می‌شود', 'True parametric geometry; properties computed from geometry')} />
     <h2 className="h2 mb-3">{L('مقاطع استاندارد', 'Standard series')}</h2>
     <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      {cards.map(({ s, sizes, loops, mid }) => <Link key={s.id} to={`/section/${s.id}/${mid.id}`} className="card p-4 hover:border-acc/50 transition flex gap-4">
+      {cards.map(({ s, sizes, loops, mid }) => <Link key={s.id} to={`/section/${s.id}/${encodeURIComponent(mid.id)}`} className="card p-4 hover:border-acc/50 transition flex gap-4">
         <div className="shrink-0 rounded-lg bg-bg2 p-2"><Thumb loops={loops} size={72} /></div>
         <div className="min-w-0"><div className="font-medium">{L(s.fa, s.en)}</div><Code className="text-xs text-tx2">{s.std}</Code><div className="text-xs text-tx2 mt-1">{sizes.length} {L('سایز', 'sizes')} · <Code>{sizes[0].name}</Code> … <Code>{sizes[sizes.length - 1].name}</Code></div></div>
       </Link>)}
