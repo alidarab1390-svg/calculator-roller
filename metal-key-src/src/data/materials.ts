@@ -2,6 +2,7 @@
 // status 'unverified' until a person checks it against the official edition (see DATA_SOURCES.md).
 // Unknown values are omitted — never filled with zero.
 import type { Chem, Limit, Material, Mech, Status } from './types';
+import { MATERIALS_MORE } from './materials_more';
 
 /** "C .38-.45|Si -.40|Cr 16-" → limits. "-x" = max, "x-" = min, "x-y" = range, "bal" = balance, "~x" = nominal. */
 export function parseChem(s: string): Record<string, Limit> {
@@ -22,7 +23,7 @@ const dens = (value: number, note = 'typical value') => ({ value, status: U, not
 const qt = (size: string, Re: number, Rm: [number, number], A: number, source: string, condition = '+QT'): Mech => ({ condition, size, Re, Rm, A, source, status: U });
 const D = (sys: string, value: string, extra: { note?: string; legacy?: boolean } = {}) => ({ sys, value, ...extra });
 
-export const MATERIALS: Material[] = [
+const MATERIALS_BASE: Material[] = [
   // ───── Structural (EN 10025-2) — ladle analysis, products ≤ 16 mm unless noted
   { id: 's235jr', name: 'S235JR', family: 'structural', designations: [D('EN', 'S235JR'), D('W.Nr', '1.0038'), D('DIN 17100', 'St37-2', { legacy: true }), D('Iran market', 'ST37', { note: 'نام رایج بازار' })],
     aliases: ['st37', 'st 37', 'st37-2', 'آهن ۳۷', 'اس تی ۳۷'], density: dens(7850),
@@ -157,7 +158,7 @@ export const MATERIALS: Material[] = [
   { id: 'c22', name: 'C22', family: 'qt-carbon', designations: [D('EN', 'C22'), D('W.Nr', '1.0402')], density: dens(7850), chem: chem('EN10083-2', 'C .17-.24|Si -.40|Mn .40-.70|P -.045|S -.045|Cr -.40|Mo -.10|Ni -.40') },
   { id: 'c35', name: 'C35', family: 'qt-carbon', designations: [D('EN', 'C35'), D('W.Nr', '1.0501')], density: dens(7850), chem: chem('EN10083-2', 'C .32-.39|Si -.40|Mn .50-.80|P -.045|S -.045|Cr -.40|Mo -.10|Ni -.40') },
   { id: 'c40', name: 'C40', family: 'qt-carbon', designations: [D('EN', 'C40'), D('W.Nr', '1.0511')], density: dens(7850), chem: chem('EN10083-2', 'C .37-.44|Si -.40|Mn .50-.80|P -.045|S -.045|Cr -.40|Mo -.10|Ni -.40') },
-  { id: 'c45', name: 'C45', family: 'qt-carbon', designations: [D('EN', 'C45'), D('W.Nr', '1.0503')], aliases: ['c 45'], density: dens(7850),
+  { id: 'c45', name: 'C45', family: 'qt-carbon', designations: [D('EN', 'C45'), D('W.Nr', '1.0503'), D('GB/T 699', '45', { note: 'close counterpart' })], aliases: ['c 45', '45#', 'فولاد ۴۵'], density: dens(7850),
     chem: chem('EN10083-2', 'C .42-.50|Si -.40|Mn .50-.80|P -.045|S -.045|Cr -.40|Mo -.10|Ni -.40', 'Cr+Mo+Ni ≤ 0.63'),
     mech: [
       { condition: '+N', size: 'd ≤ 16 mm', Re: 340, Rm: [620], A: 14, source: 'EN10083-2', status: U },
@@ -229,11 +230,11 @@ export const MATERIALS: Material[] = [
   { id: '1.2344', name: 'X40CrMoV5-1', family: 'hot-work', designations: [D('ISO/EN', 'X40CrMoV5-1'), D('W.Nr', '1.2344')], aliases: ['12344'], density: dens(7800),
     chem: chem('ISO4957', 'C .35-.42|Si .80-1.20|Mn .25-.50|P -.030|S -.020|Cr 4.80-5.50|Mo 1.20-1.50|V .85-1.15') },
   { id: 'h13', name: 'AISI H13', family: 'hot-work', designations: [D('AISI', 'H13'), D('UNS', 'T20813')], density: dens(7800), chem: chem('ASTM-A681', 'C .32-.45|Mn .20-.50|Si .80-1.20|Cr 4.75-5.50|Mo 1.10-1.75|V .80-1.20') },
-  { id: '1.2311', name: '40CrMnMo7', family: 'mold', designations: [D('ISO/EN', '40CrMnMo7'), D('W.Nr', '1.2311')], aliases: ['12311'], density: dens(7850),
+  { id: '1.2311', name: '40CrMnMo7', family: 'mold', designations: [D('ISO/EN', '40CrMnMo7'), D('W.Nr', '1.2311'), D('AISI', 'P20', { note: 'close counterpart' })], aliases: ['12311', 'p20'], density: dens(7850),
     chem: chem('ISO4957', 'C .35-.45|Si .20-.40|Mn 1.30-1.60|P -.030|S -.030|Cr 1.80-2.10|Mo .15-.25') },
 
   // ───── Wear resistant (manufacturer data, hardness only — chemistry is thickness-dependent)
-  ...[['400', 370, 430], ['450', 425, 475], ['500', 470, 530]].map(([g, lo, hi]) => ({
+  ...[['400', 370, 430], ['450', 425, 475], ['500', 470, 530], ['550', 525, 575], ['600', 570, 640]].map(([g, lo, hi]) => ({
     id: `hardox${g}`, name: `Hardox ${g}`, family: 'wear', trade: true,
     designations: [D('Trade name (SSAB)', `Hardox ${g}`, { note: 'برند تجاری؛ استاندارد عمومی معادل ندارد' })], aliases: [`hardox${g}`, `هاردوکس ${g}`], density: dens(7850),
     mech: [{ condition: 'as delivered (Q)', HBW: [lo as number, hi as number], source: 'SSAB-HARDOX', status: U as Status, note: 'nominal hardness range per manufacturer — thickness limits and chemistry: see current SSAB data sheet' }],
@@ -297,6 +298,7 @@ export const MATERIALS: Material[] = [
   { id: 'ti-gr5', name: 'Titanium Grade 5 (Ti-6Al-4V)', family: 'titanium', designations: [D('ASTM', 'Grade 5'), D('UNS', 'R56400'), D('W.Nr', '3.7165', { note: 'close' })], aliases: ['ti6al4v', 'ti-6al-4v', 'grade 5'], density: dens(4430),
     chem: chem('ASTM-B265', 'Al 5.5-6.75|V 3.5-4.5|Fe -.40|O -.20|C -.08|N -.05|H -.015|Ti bal'), mech: [{ condition: 'annealed', Re: 828, Rm: [895], A: 10, source: 'ASTM-B265', status: U }] },
 ];
+export const MATERIALS: Material[] = [...MATERIALS_BASE, ...MATERIALS_MORE];
 
 /** Grades from the priority list that exist only as names (no record yet) — reported, never invented. */
-export const PENDING_NAMES = ['S275J0', 'S275J2', 'S355J0', 'S355K2', 'S420 (sub-grade?)', 'S460', 'ASTM A572 Gr.50', 'C10', 'C15', 'C25', 'C30', 'C50', 'C75', 'C85', 'SAE 1010', 'SAE 1030', 'SAE 1035', 'SAE 1040', 'SAE 1050', 'SAE 1060', 'SAE 1080', '36CrNiMo4', '40Cr', 'AISI 4142', 'SCM435', 'SNCM439', '20MoCr4', '15CrNi6', 'AISI 9310', '100CrMnSi6-4', '60SiCr7', '55Si7', 'SAE 5160', 'SAE 6150', '1.2510', '1.2714', '1.2343', '1.2738', '1.3343 (M2)', 'D3', 'H11', 'O1', 'P20', 'M35', 'M42', '201', '202', '301', '303', '304H', '309/309S', '310/310S', '316Ti', '317L', '321', '347', '420 (sub-grade?)', '440C', '630 / 17-4PH', 'Super Duplex 2507', '904L', 'Hardox 550/600/HiTuf', 'Dillidur 400/450/500', 'Raex 400/450/500', 'Creusabro 4800/8000', 'GG20/GG30 legacy mapping', '1050', '1060', '1100', '2014', '2024', '3003', '5052', '5754', '6060', 'C10100', 'C26000', 'C36000', 'C51000', 'C93200', 'C95400', 'CuZn37', 'CuSn8', 'CuSn12', 'CuAl10Ni5Fe4', 'Titanium Grade 1/7', 'Inconel 600/625/718', 'Monel 400', 'Hastelloy C276', 'ASTM A285 Gr.C', 'ASTM A515 Gr.70', 'ASTM A387 Gr.11/12/22', 'ASTM A335 P5/P9', 'ASTM A179/A192 boiler tube', 'ASTM A252', 'ASTM A350 LF2', 'ASTM A182 F11/F22', 'API 5L X80', 'P355N / P355NL1 (DIN 1629 St52.0)', 'EN 10219 S355J2H (cold formed)', 'ASTM A513', 'DC01 / SPCC'];
+export const PENDING_NAMES = ['S420 (sub-grade?)', 'C85', 'Dillidur 400/450/500', 'Raex 400/450/500', 'Creusabro 4800/8000', 'GG20/GG30 legacy mapping', 'ASTM A515 Gr.70', 'ASTM A387 Gr.11/12/22', 'ASTM A335 P5/P9', 'ASTM A179/A192 boiler tube', 'ASTM A252', 'ASTM A350 LF2', 'ASTM A182 F11/F22', 'API 5L X80', 'P355N / P355NL1 (DIN 1629 St52.0)', 'ASTM A513', 'Hardox HiTuf', 'D3 (AISI, see 1.2080)', 'GOST (Russian) grades', 'GB (Chinese) grades beyond 40Cr/45', 'BS 970 legacy (EN8, EN19, EN24)', 'Engineering plastics for rollers (PA6, POM, UHMWPE, PU)'];

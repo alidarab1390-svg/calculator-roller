@@ -28,5 +28,6 @@ export const ELEMENTS: Record<string, { fa: string; en: string; role: string }> 
   Ta: { fa: 'تانتالیوم', en: 'Tantalum', role: '' }, Ca: { fa: 'کلسیم', en: 'Calcium', role: 'کنترل شکل آخال‌ها' },
   Se: { fa: 'سلنیوم', en: 'Selenium', role: 'خوش‌تراشی' }, Te: { fa: 'تلوریم', en: 'Tellurium', role: 'خوش‌تراشی' },
   Bi: { fa: 'بیسموت', en: 'Bismuth', role: 'خوش‌تراشی (جایگزین سرب)' }, As: { fa: 'آرسنیک', en: 'Arsenic', role: 'ناخالصی' }, Sb: { fa: 'آنتیموان', en: 'Antimony', role: 'ناخالصی' },
+  Be: { fa: 'بریلیوم', en: 'Beryllium', role: 'سخت‌کننده رسوبی در مس بریلیوم' }, Pd: { fa: 'پالادیوم', en: 'Palladium', role: 'افزایش مقاومت خوردگی تیتانیوم (Grade 7)' },
 };
-export const ELEMENT_ORDER = ['C', 'Si', 'Mn', 'P', 'S', 'Cr', 'Ni', 'Mo', 'V', 'W', 'Co', 'Cu', 'Al', 'Ti', 'Nb', 'B', 'N', 'O', 'H', 'Zr', 'Mg', 'Zn', 'Sn', 'Pb', 'Fe', 'Ta', 'Ca', 'Se', 'Te', 'Bi', 'As', 'Sb'];
+export const ELEMENT_ORDER = ['C', 'Si', 'Mn', 'P', 'S', 'Cr', 'Ni', 'Mo', 'V', 'W', 'Co', 'Cu', 'Al', 'Ti', 'Nb', 'B', 'N', 'O', 'H', 'Zr', 'Mg', 'Zn', 'Sn', 'Pb', 'Fe', 'Ta', 'Ca', 'Se', 'Te', 'Bi', 'As', 'Sb', 'Be', 'Pd'];

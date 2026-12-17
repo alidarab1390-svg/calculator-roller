@@ -1,3 +1,4 @@
+import { familyPath } from './families';
 import { MATERIALS } from './materials';
 import { EQUIVALENCES } from './equivalents';
 import { PROFILES, SERIES } from './profiles';
@@ -13,9 +14,24 @@ export const equivalentsOf = (id: string): (Equivalence & { other: Material })[]
   EQUIVALENCES.filter(e => e.a === id || e.b === id).map(e => ({ ...e, other: matById.get(e.a === id ? e.b : e.a)! })).filter(e => e.other);
 
 export type SearchItem = { kind: 'material'; m: Material } | { kind: 'profile'; p: ProfileSize };
+/** Generic words people type for a whole family (Persian market usage + English). */
+const FAMILY_WORDS: Record<string, string[]> = {
+  stainless: ['استیل', 'استنلس', 'استینلس', 'زنگ نزن', 'ضد زنگ', 'stainless', 'inox', 'stainless steel'],
+  austenitic: ['آستنیتی', 'austenitic'], ferritic: ['فریتی', 'ferritic'], martensitic: ['مارتنزیتی', 'martensitic'], duplex: ['دوپلکس', 'دوبلکس', 'duplex'],
+  ph: ['رسوب سخت', 'precipitation hardening'], 'heat-res': ['نسوز', 'مقاوم به حرارت', 'heat resistant'],
+  'cast-iron': ['چدن', 'cast iron'], gray: ['چدن خاکستری', 'grey iron'], ductile: ['چدن نشکن', 'داکتیل', 'ductile iron'],
+  aluminium: ['آلومینیوم', 'آلمینیوم', 'aluminium', 'aluminum'], copper: ['مس', 'برنج', 'برنز', 'copper', 'brass', 'bronze'],
+  titanium: ['تیتانیوم', 'titanium'], nickel: ['نیکل', 'سوپرآلیاژ', 'nickel alloy', 'superalloy'],
+  tool: ['فولاد ابزار', 'ابزار', 'tool steel'], 'cold-work': ['سردکار', 'cold work'], 'hot-work': ['گرمکار', 'hot work'], mold: ['قالب', 'mould', 'mold'], hss: ['تندبر', 'hss', 'high speed'],
+  pipe: ['لوله', 'pipe', 'tube', 'اتصالات', 'فیتینگ'], pressure: ['مخزن', 'دیگ بخار', 'تحت فشار', 'pressure vessel', 'boiler'], creep: ['دمای بالا', 'کروم مولیبدن', 'creep'],
+  structural: ['ساختمانی', 'سازه', 'structural'], sheet: ['ورق', 'sheet'], 'free-cut': ['خوش تراش', 'free cutting'],
+  spring: ['فنر', 'spring'], bearing: ['بلبرینگ', 'یاتاقان', 'bearing'], wear: ['ضد سایش', 'ضدسایش', 'wear plate'], case: ['سمانته', 'case hardening'], nitriding: ['نیتروره', 'nitriding'],
+  'qt-alloy': ['آلیاژی', 'عملیات حرارتی', 'alloy steel'], 'qt-carbon': ['کربنی', 'carbon steel'], 'plain-carbon': ['کربنی', 'carbon steel'],
+};
+const familyWords = (fam: string) => familyPath(fam).flatMap(f => FAMILY_WORDS[f.id] ?? []).map(text => ({ text, alias: true, kw: true }));
 const items: SearchItem[] = [...MATERIALS.map(m => ({ kind: 'material' as const, m })), ...PROFILES.map(p => ({ kind: 'profile' as const, p }))];
 const index = buildIndex(items, it => it.kind === 'material'
-  ? [{ text: it.m.name }, ...it.m.designations.map(d => ({ text: d.value, alias: true })), ...(it.m.aliases ?? []).map(a => ({ text: a, alias: true })), ...(it.m.nameFa ? [{ text: it.m.nameFa, alias: true }] : [])]
+  ? [{ text: it.m.name }, ...it.m.designations.map(d => ({ text: d.value, alias: true })), ...(it.m.aliases ?? []).map(a => ({ text: a, alias: true })), ...(it.m.nameFa ? [{ text: it.m.nameFa, alias: true }] : []), ...familyWords(it.m.family)]
   : [{ text: it.p.name }, ...(it.p.nps ? [{ text: `DN${it.p.nps}`, alias: true }] : [])]);
 export const searchAll = (q: string, limit = 30): Hit<SearchItem>[] => search(index, q, limit);
 

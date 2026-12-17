@@ -125,7 +125,9 @@ describe('reverse chemistry', () => {
   });
   it('stainless analysis does not match carbon steel', () => {
     const r = identify([{ el: 'C', value: 0.04 }, { el: 'Cr', value: 18.2 }, { el: 'Ni', value: 8.5 }, { el: 'Mn', value: 1.2 }], MATERIALS, 'OES');
-    expect(['304', '1.4301', '304l', '1.4307']).toContain(r[0].material.id);
+    expect(r[0].material.family).toBe('austenitic'); // 304-type wrought or cast (1.4308 / CF8)
+    expect(r[0].material.chem?.limits.Mo?.min ?? 0).toBe(0);
+    expect(r.slice(0, 6).map(x => x.material.id)).toEqual(expect.arrayContaining(['1.4301']));
   });
   it('CEV of S355J2 upper bound', () => expect(cevMax(MATERIALS.find(m => m.id === 's355j2')!)).toBeCloseTo(0.20 + 1.6 / 6 + 0.55 / 15, 6));
 });
@@ -195,5 +197,25 @@ describe('pipe & pressure grades (2026-12-17)', () => {
     expect(ids.size).toBe(MATERIALS.length);
     for (const m of MATERIALS) { if (m.chem) expect(SOURCES[m.chem.source], m.id).toBeTruthy(); for (const x of m.mech ?? []) expect(SOURCES[x.source], m.id).toBeTruthy(); }
     for (const e of EQUIVALENCES) { expect(ids.has(e.a), e.a).toBe(true); expect(ids.has(e.b), e.b).toBe(true); }
+  });
+});
+
+describe('material bank 2026-12-17-b', () => {
+  it('finds 1.4313 and stainless by generic word', async () => {
+    const { searchAll } = await import('../src/data/index');
+    const ids = (q: string, n = 5) => searchAll(q, 200).filter((h: any) => h.item.kind === 'material').slice(0, n).map((h: any) => h.item.m.id);
+    expect(ids('1.4313')[0]).toBe('1.4313');
+    expect(ids('14313')[0]).toBe('1.4313');
+    expect(ids('F6NM')).toContain('1.4313');
+    expect(ids('321')).toContain('1.4541');
+    expect(ids('استیل ۳۱۶')).toContain('316');
+    const st = searchAll('استیل', 200).filter((h: any) => h.item.kind === 'material').map((h: any) => h.item.m.family);
+    expect(st.length).toBeGreaterThan(40);
+    expect(st.every((f: string) => ['austenitic', 'ferritic', 'martensitic', 'duplex', 'ph', 'heat-res'].includes(f))).toBe(true);
+  });
+  it('has no duplicate ids and every family exists in the tree', async () => {
+    const { familyPath } = await import('../src/data/families');
+    expect(new Set(MATERIALS.map(m => m.id)).size).toBe(MATERIALS.length);
+    for (const m of MATERIALS) expect(familyPath(m.family).length, m.id).toBeGreaterThan(0);
   });
 });

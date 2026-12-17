@@ -25,12 +25,13 @@ export function editDistance(a: string, b: string, max = 3): number {
   return d[a.length][b.length];
 }
 
-export type MatchKind = 'exact' | 'alias' | 'prefix' | 'contains' | 'fuzzy';
+export type MatchKind = 'exact' | 'alias' | 'prefix' | 'contains' | 'fuzzy' | 'family';
 export interface Hit<T> { item: T; score: number; kind: MatchKind; matched: string }
-export interface Indexed<T> { item: T; keys: { text: string; alias: boolean }[] }
+export interface Indexed<T> { item: T; keys: { text: string; alias: boolean; kw?: boolean }[] }
 
-export function buildIndex<T>(items: T[], keysOf: (t: T) => { text: string; alias?: boolean }[]): Indexed<T>[] {
-  return items.map(item => ({ item, keys: keysOf(item).map(k => ({ text: normalize(k.text), alias: !!k.alias })).filter(k => k.text) }));
+/** kw = generic family keyword (e.g. 'استیل', 'لوله'): matches only whole word or a prefix of ≥ 3 chars, ranked below names. */
+export function buildIndex<T>(items: T[], keysOf: (t: T) => { text: string; alias?: boolean; kw?: boolean }[]): Indexed<T>[] {
+  return items.map(item => ({ item, keys: keysOf(item).map(k => ({ text: normalize(k.text), alias: !!k.alias, kw: !!k.kw })).filter(k => k.text) }));
 }
 export function search<T>(index: Indexed<T>[], query: string, limit = 30): Hit<T>[] {
   const q = normalize(query); if (!q) return [];
@@ -39,6 +40,7 @@ export function search<T>(index: Indexed<T>[], query: string, limit = 30): Hit<T
     let best: Hit<T> | null = null;
     const consider = (h: Hit<T>) => { if (!best || h.score > best.score) best = h; };
     for (const k of e.keys) {
+      if (k.kw) { if (k.text === q || (q.length >= 3 && k.text.startsWith(q))) consider({ item: e.item, score: k.text === q ? 70 : 62, kind: 'family', matched: k.text }); continue; }
       if (k.text === q) consider({ item: e.item, score: k.alias ? 95 : 100, kind: k.alias ? 'alias' : 'exact', matched: k.text });
       else if (k.text.startsWith(q)) consider({ item: e.item, score: 80 - Math.min(20, k.text.length - q.length), kind: 'prefix', matched: k.text });
       else if (q.length >= 3 && k.text.includes(q)) consider({ item: e.item, score: 60 - Math.min(20, k.text.length - q.length), kind: 'contains', matched: k.text });
