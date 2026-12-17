@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { AsarollWordmark } from '../ui/Logo';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, ClipboardPaste, Mic, Search, Upload, X, Heart, History, Calculator, Shapes, Coins, FolderKanban } from 'lucide-react';
 import { useL } from '../store/settings';
@@ -44,6 +45,7 @@ export default function Dashboard({ openPalette }: { openPalette: () => void }) 
       <section className="relative overflow-hidden card metal-grad">
         <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-4 p-4 sm:p-5 md:p-8">
           <div className="flex flex-col justify-center min-w-0">
+            <AsarollWordmark height={34} className="mb-3 max-w-full" />
             <div className="text-[10px] sm:text-[11px] tracking-[0.15em] sm:tracking-[0.25em] text-acc code mb-2 truncate">MATERIALS INTELLIGENCE FOR ENGINEERING</div>
             <h1 className="text-xl sm:text-2xl md:text-4xl font-bold leading-tight">{L('از شناسایی متریال تا محاسبات مهندسی', 'From material identification to engineering calculation')}</h1>
             <p className="muted mt-2">{L(`${MATERIALS.length} گرید · ${PROFILES.length} سایز مقطع استاندارد · کاملاً آفلاین روی همین دستگاه`, `${MATERIALS.length} grades · ${PROFILES.length} standard sizes · fully offline on this device`)}</p>

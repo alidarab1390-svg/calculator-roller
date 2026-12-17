@@ -4,7 +4,7 @@ import { ChevronsLeft, ChevronsRight, Database, Download, Languages, Moon, Setti
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { NAV, MOBILE_NAV } from './nav';
 import { applyLang, applyTheme, useL, useSettings } from './store/settings';
-import { Logo } from './ui/Logo';
+import { Logo, AsarollWordmark } from './ui/Logo';
 import { DB_DATE, DB_VERSION } from './data';
 import { CommandPalette } from './ui/CommandPalette';
 import Dashboard from './pages/Dashboard';
@@ -43,7 +43,7 @@ export default function App() {
       <aside className={`hidden lg:flex flex-col shrink-0 border-e border-line bg-bg2/70 backdrop-blur transition-[width] duration-200 ${col ? 'w-[68px]' : 'w-[248px]'}`}>
         <div className="flex items-center gap-2 px-3 h-14 border-b border-line">
           <Logo size={34} />
-          {!col && <div className="leading-tight min-w-0"><div className="text-[13px] font-bold tracking-wide ltr">ASAROLL <span className="text-acc">METAL KEY</span></div><div className="text-[10px] text-tx2 truncate">{L('کلید هوشمند فلزات و مقاطع', 'Materials Intelligence for Engineering')}</div></div>}
+          {!col && <div className="leading-tight min-w-0"><div className="flex items-center gap-1.5 ltr"><AsarollWordmark height={15} /><span className="text-[12px] font-bold tracking-wide text-acc">METAL KEY</span></div><div className="text-[10px] text-tx2 truncate">{L('کلید هوشمند فلزات و مقاطع', 'Materials Intelligence for Engineering')}</div></div>}
         </div>
         <nav className="flex-1 overflow-y-auto scroll-thin py-2">
           {groups.map(g => <div key={g} className="mb-1.5">{NAV.filter(n => n.group === g).map((n, i) => {
@@ -58,7 +58,7 @@ export default function App() {
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-14 shrink-0 flex items-center gap-2 px-3 md:px-5 border-b border-line bg-bg/80 backdrop-blur z-20">
-          <div className="lg:hidden flex items-center gap-2"><Logo size={30} /><span className="text-[12px] font-bold ltr">METAL <span className="text-acc">KEY</span></span></div>
+          <div className="lg:hidden flex items-center gap-2 ltr"><AsarollWordmark height={17} /><span className="text-[11px] font-bold text-acc hidden min-[360px]:inline">METAL KEY</span></div>
           <button onClick={() => setPalette(true)} className="hidden md:flex items-center gap-2 h-9 px-3 rounded-lg border border-line bg-bg2 text-tx2 text-sm w-[340px] hover:border-acc/50">
             <Search size={15} /><span className="flex-1 text-start">{L('جستجوی سریع…', 'Quick search…')}</span><kbd className="code text-[10px] border border-line rounded px-1.5">Ctrl K</kbd>
           </button>

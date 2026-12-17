@@ -9,3 +9,11 @@ export function Logo({ size = 32 }: { size?: number }) {
     </svg>
   );
 }
+
+import wordmark from '../assets/asaroll-wordmark.png';
+/** Company wordmark (from the owner-supplied logo). Rendered as a CSS mask so it takes the brand colour
+ *  in light theme and a light lavender in dark theme; aspect ratio 800×190. */
+export function AsarollWordmark({ height = 20, className = '' }: { height?: number; className?: string }) {
+  return <span role="img" aria-label="ASAROLL" className={`inline-block shrink-0 brand-mark ${className}`}
+    style={{ height, width: Math.round(height * 800 / 190), WebkitMaskImage: `url(${wordmark})`, maskImage: `url(${wordmark})` }} />;
+}
