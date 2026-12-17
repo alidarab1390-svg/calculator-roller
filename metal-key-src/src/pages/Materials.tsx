@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { KeyRound, ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { KeyRound, ChevronDown, GitCompare, X } from 'lucide-react';
 import { MATERIALS } from '../data';
 import { FAMILY_TREE, familyPath, type FamilyNode } from '../data/families';
 import { PENDING_NAMES } from '../data/materials';
@@ -13,6 +13,8 @@ import { fmt } from '../ui/format';
 const leafIds = (n: FamilyNode): string[] => [n.id, ...(n.children ?? []).flatMap(leafIds)];
 export default function Materials() {
   const L = useL(); const [fam, setFam] = useState<string | null>(null); const [q, setQ] = useState(''); const [open, setOpen] = useState<Record<string, boolean>>({ ferrous: true });
+  const [sel, setSel] = useState<string[]>([]); const nav = useNavigate();
+  const toggle = (id: string) => setSel(x => x.includes(id) ? x.filter(y => y !== id) : x.length < 10 ? [...x, id] : x);
   const list = useMemo(() => {
     const allowed = fam ? new Set(leafIds(findNode(FAMILY_TREE, fam)!)) : null; const nq = normalize(q);
     return MATERIALS.filter(m => (!allowed || allowed.has(m.family)) && (!nq || normalize([m.name, ...m.designations.map(d => d.value), ...(m.aliases ?? [])].join(' ')).includes(nq)));
@@ -39,10 +41,14 @@ export default function Materials() {
       <div className="grid lg:grid-cols-[260px_1fr] gap-4">
         <Card pad={false} className="p-2 h-fit lg:sticky lg:top-2"><Tree nodes={FAMILY_TREE} /></Card>
         <Card pad={false}>
-          <div className="p-3 border-b border-line"><input className="input" placeholder={L('فیلتر در این فهرست…', 'Filter…')} value={q} onChange={e => setQ(e.target.value)} /></div>
+          <div className="p-3 border-b border-line flex flex-wrap gap-2 items-center"><input className="input flex-1 min-w-[180px]" placeholder={L('فیلتر در این فهرست…', 'Filter…')} value={q} onChange={e => setQ(e.target.value)} />
+            {sel.length > 0 && <><button className="btn-primary" disabled={sel.length < 2} onClick={() => nav(`/compare?ids=${sel.join(',')}`)}><GitCompare size={15} />{L(`مقایسه ${sel.length} گرید`, `Compare ${sel.length}`)}</button>
+              <button className="btn-ghost" onClick={() => setSel([])} aria-label="clear"><X size={15} /></button></>}
+            {!sel.length && <span className="text-[11px] text-tx2">{L('برای جدول مقایسه، تا ۱۰ گرید را تیک بزنید.', 'Tick up to 10 grades to compare.')}</span>}</div>
           <div className="overflow-x-auto scroll-thin"><table className="tbl">
-            <thead><tr><th>{L('گرید', 'Grade')}</th><th>W.Nr / UNS</th><th>{L('سایر نام‌ها', 'Other names')}</th><th>{L('خانواده', 'Family')}</th><th>CEV max</th><th>{L('وضعیت داده', 'Data')}</th></tr></thead>
-            <tbody>{list.map(m => { const c = cevMax(m); return <tr key={m.id}>
+            <thead><tr><th className="!px-2 w-8" title={L('انتخاب برای مقایسه (حداکثر ۱۰)', 'Select to compare (max 10)')}><GitCompare size={13} /></th><th>{L('گرید', 'Grade')}</th><th>W.Nr / UNS</th><th>{L('سایر نام‌ها', 'Other names')}</th><th>{L('خانواده', 'Family')}</th><th>CEV max</th><th>{L('وضعیت داده', 'Data')}</th></tr></thead>
+            <tbody>{list.map(m => { const c = cevMax(m); return <tr key={m.id} className={sel.includes(m.id) ? '[&>td]:!bg-acc/8' : ''}>
+              <td className="!px-2"><input type="checkbox" aria-label={`compare ${m.name}`} checked={sel.includes(m.id)} disabled={!sel.includes(m.id) && sel.length >= 10} onChange={() => toggle(m.id)} /></td>
               <td><Link to={`/m/${m.id}`} className="text-acc hover:underline"><Code>{m.name}</Code></Link></td>
               <td><Code className="text-tx2">{m.designations.find(d => d.sys === 'W.Nr' || d.sys === 'UNS')?.value ?? '—'}</Code></td>
               <td className="max-w-[260px] truncate">{m.designations.filter(d => !['W.Nr', 'UNS'].includes(d.sys) && d.value !== m.name).map(d => <span key={d.value} className="me-1.5"><Code className={d.legacy ? 'text-tx2 line-through decoration-tx2/40' : ''}>{d.value}</Code></span>)}</td>

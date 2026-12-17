@@ -41,9 +41,9 @@ export default function ImageId() {
             <svg ref={svg} viewBox={`0 0 ${size[0]} ${size[1]}`} className="absolute inset-0 w-full h-full cursor-crosshair" onClick={click}>
               {ref.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={sw * 3} fill="#F59E0B" />)}
               {ref.length === 2 && <path d={`M${ref[0][0]} ${ref[0][1]}L${ref[1][0]} ${ref[1][1]}`} stroke="#F59E0B" strokeWidth={sw * 1.5} />}
-              {meas.map((m, i) => <g key={i}><path d={`M${m.a[0]} ${m.a[1]}L${m.b[0]} ${m.b[1]}`} stroke="#20C7B5" strokeWidth={sw * 1.5} /><circle cx={m.a[0]} cy={m.a[1]} r={sw * 2.5} fill="#20C7B5" /><circle cx={m.b[0]} cy={m.b[1]} r={sw * 2.5} fill="#20C7B5" />
+              {meas.map((m, i) => <g key={i}><path d={`M${m.a[0]} ${m.a[1]}L${m.b[0]} ${m.b[1]}`} stroke="#E0409A" strokeWidth={sw * 1.5} /><circle cx={m.a[0]} cy={m.a[1]} r={sw * 2.5} fill="#E0409A" /><circle cx={m.b[0]} cy={m.b[1]} r={sw * 2.5} fill="#E0409A" />
                 {scale && <text x={(m.a[0] + m.b[0]) / 2} y={(m.a[1] + m.b[1]) / 2 - sw * 5} fontSize={sw * 12} fill="#fff" stroke="#000" strokeWidth={sw} paintOrder="stroke" textAnchor="middle">{f(dist(m.a, m.b) * scale, 1)}</text>}</g>)}
-              {pend && <circle cx={pend[0]} cy={pend[1]} r={sw * 3} fill="#20C7B5" />}
+              {pend && <circle cx={pend[0]} cy={pend[1]} r={sw * 3} fill="#E0409A" />}
             </svg></div>}
         {err && <div className="mt-2"><Note tone="bad">{err}</Note></div>}
       </Card>

@@ -7,13 +7,14 @@
 @tailwind utilities;
 
 :root {
-  --bg: 244 247 250; --bg2: 236 241 246; --card: 255 255 255; --elev: 248 250 252; --line: 220 229 238;
-  --tx: 16 34 56; --tx2: 82 101 122; --acc: 0 127 117; --acc2: 31 111 204; --steel: 100 116 139;
+  /* brand: RAL 4007 Purple violet (sRGB approx. #4A203B) + copper secondary */
+  --bg: 246 244 247; --bg2: 239 235 241; --card: 255 255 255; --elev: 250 248 251; --line: 226 219 230;
+  --tx: 36 22 40; --tx2: 100 86 106; --acc: 74 32 59; --acc2: 176 104 40; --steel: 112 104 120; --ral: 74 32 59;
   --draw-bg: #FFFFFF; --draw-line: #143B60; --draw-dim: #B95012; --draw-grid: #E6EDF4; --draw-hatch: #143B60;
 }
 .dark {
-  --bg: 11 18 32; --bg2: 17 27 43; --card: 22 34 53; --elev: 29 45 66; --line: 42 59 80;
-  --tx: 241 245 249; --tx2: 168 181 199; --acc: 32 199 181; --acc2: 54 148 255; --steel: 148 163 184;
+  --bg: 20 13 20; --bg2: 28 19 28; --card: 36 25 36; --elev: 46 33 46; --line: 66 50 66;
+  --tx: 247 241 247; --tx2: 192 175 192; --acc: 216 164 199; --acc2: 232 164 98; --steel: 172 162 178; --ral: 74 32 59;
   --draw-bg: #0E2036; --draw-line: #D6E6F7; --draw-dim: #F59E5B; --draw-grid: #17304D; --draw-hatch: #8FB4D9;
 }
 html, body, #root { height: 100%; }
@@ -40,8 +41,40 @@ body { @apply bg-bg text-tx font-sans antialiased; font-feature-settings: "ss01"
 }
 .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; } .scroll-thin::-webkit-scrollbar-thumb { @apply bg-line rounded; }
 .metal-grad { background: linear-gradient(135deg, rgb(var(--acc) / .14), transparent 60%); }
+/* page-header patterns, one per section of the app */
+.pat-hatch { background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .07) 0 2px, transparent 2px 11px); }
+.pat-blueprint { background-image: linear-gradient(rgb(var(--acc2) / .13) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--acc2) / .13) 1px, transparent 1px), linear-gradient(rgb(var(--acc2) / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--acc2) / .06) 1px, transparent 1px); background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px; }
+.pat-ledger { background-image: repeating-linear-gradient(0deg, rgb(var(--line) / .9) 0 1px, transparent 1px 26px); }
+.pat-dots { background-image: radial-gradient(rgb(var(--acc) / .18) 1.2px, transparent 1.4px); background-size: 14px 14px; }
+.ral-bg { background-color: rgb(var(--ral)); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-.brand-mark { background-color: #44214B; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.brand-mark { background-color: #4A203B; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 .dark .brand-mark { background-color: #D9C2DE; }
-@media print { .brand-mark { background-color: #44214B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* print letterhead (layout follows the roller-standards printouts) */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm 10mm 16mm; }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  main { overflow: visible !important; }
+  .print-only { display: block !important; }
+  .print-head { border-bottom: 2.5px solid #4A203B; padding-bottom: 6px; margin-bottom: 10px; color: #241729; }
+  .print-head .ph-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .print-head .ph-brand { display: flex; align-items: center; gap: 12px; }
+  .print-head .ph-co { display: flex; flex-direction: column; font-size: 10px; line-height: 1.5; } .print-head .ph-co b { font-size: 13px; color: #4A203B; }
+  .print-head .ph-contact { font-size: 10px; line-height: 1.6; text-align: end; } .print-head .ph-contact span { color: #6b5a70; }
+  .print-head .ph-title { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .print-head .ph-title h2 { margin: 0; font-size: 15px; color: #4A203B; font-weight: 800; } .print-head .ph-title span { font-size: 9.5px; color: #6b5a70; }
+  .print-foot { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #ddd0e2; padding-top: 4px; font-size: 9px; color: #4A203B; display: flex !important; justify-content: space-between; gap: 12px; background: #fff; }
+  .print-foot span:first-child { font-weight: 700; }
+  .tbl th { background: #4A203B !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; position: static !important; }
+  .tbl td { border: 1px solid #ddd0e2 !important; }
+  .tbl tr:nth-child(even) td { background: #faf7fb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ral-bg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card { box-shadow: none !important; }
+  .max-h-\[75vh\] { max-height: none !important; overflow: visible !important; }
+  .overflow-auto, .overflow-x-auto { overflow: visible !important; }
+  .tbl { width: 100% !important; font-size: 8.5px !important; table-layout: auto; }
+  .tbl th, .tbl td { white-space: normal !important; padding: 3px 4px !important; position: static !important; overflow-wrap: anywhere; }
+}
+@media print { .brand-mark { background-color: #4A203B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   aside, nav, .no-print { display: none !important; } body { background: #fff; color: #000; } .card { border-color: #ccc; } }

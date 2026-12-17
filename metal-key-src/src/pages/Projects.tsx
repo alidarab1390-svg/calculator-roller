@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AsarollWordmark } from '../ui/Logo';
 import { FolderKanban, Plus, Trash2, Copy, Archive, Download, Printer, ArrowRight, History } from 'lucide-react';
 import { db, type Project, type ProjectItem } from '../store/db';
 import { useLive } from '../store/live';
@@ -23,7 +22,7 @@ export default function Projects() {
     return <>
       <PageHead icon={<FolderKanban size={20} />} title={<input className="bg-transparent outline-none border-b border-transparent focus:border-acc w-full" value={cur.name} onChange={e => setCur({ ...cur, name: e.target.value.slice(0, 120) })} />}
         actions={<><button className="btn-ghost no-print" onClick={() => setCur(null)}><ArrowRight size={15} className="ltr:rotate-180" />{L('بازگشت', 'Back')}</button><button className="btn-primary no-print" onClick={() => save(cur)}>{L('ذخیره', 'Save')}</button><button className="btn-outline no-print" onClick={csv}><Download size={15} />CSV</button><button className="btn-outline no-print" onClick={() => window.print()}><Printer size={15} />PDF</button></>} />
-      <div className="hidden print:flex items-center gap-3 mb-4 text-sm"><AsarollWordmark height={26} />{company} — {cur.name} — {cur.date}</div>
+      <div className="hidden print:flex items-center gap-3 mb-4 text-sm">{company} — {cur.name} — {cur.date}</div>
       <Card className="mb-4"><div className="grid sm:grid-cols-3 lg:grid-cols-6 gap-2">
         <Field type="text" label={L('مشتری', 'Customer')} value={cur.customer ?? ''} onChange={v => setCur({ ...cur, customer: v.slice(0, 120) })} />
         <Field type="text" label={L('شماره استعلام', 'Inquiry')} value={cur.inquiry ?? ''} onChange={v => setCur({ ...cur, inquiry: v.slice(0, 60) })} />

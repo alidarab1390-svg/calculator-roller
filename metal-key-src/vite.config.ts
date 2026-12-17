@@ -17,7 +17,7 @@ export default defineConfig({
         description: 'Materials Intelligence for Engineering — از شناسایی متریال تا محاسبات مهندسی',
         lang: 'fa', dir: 'rtl', display: 'standalone', orientation: 'any',
         start_url: './', scope: './',
-        background_color: '#0B1220', theme_color: '#0B1220',
+        background_color: '#4A203B', theme_color: '#4A203B',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

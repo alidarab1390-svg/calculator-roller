@@ -13,7 +13,7 @@ function Toggle({ on, set, label }: { on: boolean; set: (v: boolean) => void; la
 export default function SettingsPage() {
   const L = useL(); const s = useSettings(); const [msg, setMsg] = useState<{ t: 'ok' | 'bad'; m: string } | null>(null);
   const seg = <T extends string>(v: T, opts: [T, string][], set: (v: T) => void) => <div className="flex rounded-lg border border-line overflow-hidden">{opts.map(([k, l]) => <button key={k} onClick={() => set(k)} className={`flex-1 h-9 text-sm ${v === k ? 'bg-acc text-white' : 'hover:bg-elev'}`}>{l}</button>)}</div>;
-  const backup = async () => { const d = await exportAll(); downloadText(`metal-key-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ ...d, settings: { lang: s.lang, theme: s.theme, digits: s.digits, company: s.company } }, null, 1), 'application/json'); };
+  const backup = async () => { const d = await exportAll(); downloadText(`metal-key-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ ...d, settings: { lang: s.lang, theme: s.theme, digits: s.digits, company: s.company, companyEn: s.companyEn, website: s.website, phone: s.phone, email: s.email, address: s.address, reportFooter: s.reportFooter } }, null, 1), 'application/json'); };
   const restore = async (f?: File) => {
     if (!f) return; if (f.size > 20 * 1024 * 1024) return setMsg({ t: 'bad', m: L('فایل بزرگ‌تر از ۲۰ مگابایت است', 'File > 20 MB') });
     try { const d = JSON.parse(await f.text()); await importAll(d); setMsg({ t: 'ok', m: L('بازیابی انجام شد (داده‌های هم‌کلید جایگزین شدند).', 'Restored (same keys overwritten).') }); }
@@ -30,7 +30,16 @@ export default function SettingsPage() {
           <Toggle on={s.blueprint} set={v => s.set({ blueprint: v })} label={L('شبکه نقشه فنی (Blueprint)', 'Blueprint grid')} /></div>
       </Card>
       <Card title={L('گزارش‌ها', 'Reports')}>
-        <Field type="text" label={L('نام شرکت در سربرگ گزارش', 'Company name on reports')} value={s.company} onChange={v => s.set({ company: v.slice(0, 80) })} />
+        <p className="text-[11px] text-tx2 mb-2 leading-5">{L('این اطلاعات در سربرگ و پاورقی همه خروجی‌های چاپ/PDF می‌آید. فیلد خالی چاپ نمی‌شود.', 'Shown on the letterhead/footer of every print/PDF. Empty fields are not printed.')}</p>
+        <div className="grid sm:grid-cols-2 gap-2">
+          <Field type="text" label={L('نام شرکت (فارسی)', 'Company name (Persian)')} value={s.company} onChange={v => s.set({ company: v.slice(0, 80) })} />
+          <Field type="text" label={L('نام شرکت (انگلیسی)', 'Company name (English)')} value={s.companyEn} onChange={v => s.set({ companyEn: v.slice(0, 80) })} />
+          <Field type="text" label={L('وب‌سایت', 'Website')} value={s.website} onChange={v => s.set({ website: v.slice(0, 80) })} />
+          <Field type="text" label={L('تلفن', 'Phone')} value={s.phone} onChange={v => s.set({ phone: v.slice(0, 60) })} />
+          <Field type="text" label={L('ایمیل', 'Email')} value={s.email} onChange={v => s.set({ email: v.slice(0, 80) })} />
+          <Field type="text" label={L('نشانی', 'Address')} value={s.address} onChange={v => s.set({ address: v.slice(0, 160) })} />
+        </div>
+        <Field type="text" className="mt-2" label={L('متن پاورقی گزارش', 'Report footer line')} value={s.reportFooter} onChange={v => s.set({ reportFooter: v.slice(0, 200) })} />
         <Toggle on={s.showLogo} set={v => s.set({ showLogo: v })} label={L('نمایش لوگو در گزارش', 'Show logo on reports')} />
       </Card>
       <Card title={L('پشتیبان‌گیری و بازیابی', 'Backup & restore')}>

@@ -12,10 +12,21 @@ import { MatSelect } from '../ui/MatSelect';
 import { limitText } from '../ui/materialBits';
 import { downloadText, fmt, toCSV } from '../ui/format';
 
-const COLORS = ['#20C7B5', '#3694FF', '#F97316', '#A78BFA', '#F59E0B', '#EC4899'];
+const COLORS = ['#B0498F', '#C27A32', '#3694FF', '#22A06B', '#E0B020', '#7C5CC4', '#E05A6A', '#0EA5B7', '#8A6E4B', '#64748B'];
+const PRESETS: [string, string, string][] = [
+  ['استیل‌های رایج', 'Common stainless', '304,304l,316,316l,1.4541,1.4571'],
+  ['زنگ‌نزن مارتنزیتی', 'Martensitic stainless', '1.4006,1.4021,1.4028,1.4057,1.4313,1.4418,1.4542'],
+  ['دوپلکس', 'Duplex', '1.4362,1.4462,1.4410,1.4162'],
+  ['لوله فولادی', 'Carbon steel pipe', 'a106b,a53b,api5l-b,p235tr2,e235,e355'],
+  ['شفت و محور', 'Shafts', 'c45,42crmo4,34crnimo6,30crnimo8,36crnimo4,aisi4140'],
+  ['ساختمانی', 'Structural', 's235jr,s275jr,s355j2,s355k2,a36,a572-50'],
+  ['فولاد ابزار', 'Tool steel', '1.2379,1.2080,1.2510,1.2363,1.2344,1.3343'],
+  ['آلومینیوم', 'Aluminium', 'al6061,al6063,al6082,al5083,al7075,al2024'],
+  ['مس و برنز', 'Copper alloys', 'c11000,cw614n,cw508l,c93200,cw453k,cw307g'],
+];
 export default function Compare() {
   const L = useL(); const [sp, setSp] = useSearchParams();
-  const [ids, setIds] = useState<string[]>(() => (sp.get('ids') ?? '42crmo4,aisi4140,scm440').split(',').filter(id => getMat(id)).slice(0, 6));
+  const [ids, setIds] = useState<string[]>(() => (sp.get('ids') ?? '42crmo4,aisi4140,scm440').split(',').filter(id => getMat(id)).slice(0, 10));
   const [onlyDiff, setOnlyDiff] = useState(false); const [D, setD] = useState('100'), [Len, setLen] = useState('1000');
   const mats = ids.map(id => getMat(id)!);
   const prices = useLive(() => db.prices.toArray(), [], []);
@@ -45,14 +56,16 @@ export default function Compare() {
   const mid = (m: typeof mats[0], e: string) => { const l = m.chem?.limits[e]; if (!l) return 0; return l.type === 'range' ? ((l.min! + l.max!) / 2) : l.type === 'max' ? 0 : l.min ?? 0; };
   const maxMid = Math.max(0.01, ...els.flatMap(e => mats.map(m => mid(m, e))));
   return <>
-    <PageHead icon={<GitCompare size={20} />} title={L('مقایسه متریال‌ها', 'Material comparison')} sub={L('۲ تا ۶ گرید', '2–6 grades')} actions={<>
+    <PageHead icon={<GitCompare size={20} />} title={L('مقایسه متریال‌ها', 'Material comparison')} sub={L('۲ تا ۱۰ گرید در یک جدول — شیمی، مکانیک، نام‌ها، وزن و قیمت', '2–10 grades in one table')} actions={<>
       <button className="btn-outline" onClick={() => downloadText('comparison.csv', toCSV([['Property', ...mats.map(m => m.name)], ...shown.map(r => [r.key, ...r.vals])]), 'text/csv')}><Download size={15} />Excel (CSV)</button>
       <button className="btn-outline" onClick={() => window.print()}>PDF</button>
       <button className="btn-outline" onClick={() => navigator.clipboard?.writeText(location.href)}><Share2 size={15} /></button>
       <button className="btn-outline" onClick={() => logHistory({ kind: 'calc', label: L('مقایسه: ', 'Compare: ') + mats.map(m => m.name).join(' / '), route: `/compare?ids=${ids.join(',')}` })}><Save size={15} />{L('ذخیره', 'Save')}</button></>} />
+    <div className="flex flex-wrap gap-1.5 mb-3 no-print items-center"><span className="text-xs text-tx2 me-1">{L('مقایسه‌های آماده:', 'Presets:')}</span>
+      {PRESETS.map(p => <button key={p[0]} onClick={() => update(p[2].split(','))} className="h-7 px-2.5 rounded-full border border-line text-xs hover:border-acc hover:text-acc">{L(p[0], p[1])}</button>)}</div>
     <div className="flex flex-wrap gap-2 mb-4 items-end">
       {mats.map((m, i) => <span key={m.id} className="chip !text-sm !py-1.5 border-line" style={{ borderColor: COLORS[i] }}><Code>{m.name}</Code><button onClick={() => update(ids.filter(x => x !== m.id))}><X size={13} /></button></span>)}
-      {ids.length < 6 && <div className="w-56"><MatSelect onChange={id => !ids.includes(id) && update([...ids, id])} exclude={ids} placeholder={L('+ افزودن گرید', '+ add grade')} /></div>}
+      {ids.length < 10 && <div className="w-56"><MatSelect onChange={id => !ids.includes(id) && update([...ids, id])} exclude={ids} placeholder={L('+ افزودن گرید', '+ add grade')} /></div>}
       <label className="flex items-center gap-2 text-sm ms-auto"><input type="checkbox" checked={onlyDiff} onChange={e => setOnlyDiff(e.target.checked)} />{L('فقط تفاوت‌ها', 'Differences only')}</label>
     </div>
     {mats.length < 2 ? <Note>{L('حداقل دو گرید انتخاب کنید.', 'Select at least two grades.')}</Note> : <div className="grid xl:grid-cols-[1fr_340px] gap-4 items-start">

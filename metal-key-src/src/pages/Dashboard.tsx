@@ -70,9 +70,23 @@ export default function Dashboard({ openPalette }: { openPalette: () => void }) 
         </div>
       </section>
 
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {QUICK.map(c => <Link key={c.to} to={c.to} className="card p-4 hover:border-acc/50 hover:-translate-y-0.5 transition group">
-          <div className="text-acc/80 group-hover:text-acc">{MINI[c.m]}</div><div className="mt-3 font-medium text-sm">{L(c.fa, c.en)}</div></Link>)}
+      {/* bento: one large RAL tile, mixed sizes and finishes instead of eight identical cards */}
+      <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 auto-rows-[112px]">
+        {QUICK.map((c, i) => {
+          const big = i === 0, wide = i === 4, tint = i === 2 || i === 7, dash = i === 5;
+          const cls = big ? 'col-span-2 row-span-2 ral-bg pat-hatch text-white border-transparent'
+            : wide ? 'col-span-2 bg-card pat-blueprint border-acc2/30'
+            : tint ? 'bg-acc/10 border-acc/20' : dash ? 'bg-card border-dashed border-acc2/50' : 'bg-card';
+          return <Link key={c.to} to={c.to} className={`card ${cls} p-4 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg transition group overflow-hidden relative`}>
+            <div className={big ? 'text-white/90 [&_svg]:w-16 [&_svg]:h-16' : wide ? 'text-acc2' : 'text-acc/80 group-hover:text-acc'}>{MINI[c.m]}</div>
+            {big && <div className="absolute end-3 top-2 code text-[64px] font-black opacity-10 leading-none">01</div>}
+            <div className={`${big ? 'text-lg font-bold' : 'text-sm font-medium'}`}>{L(c.fa, c.en)}{big && <div className="text-xs font-normal text-white/70 mt-1">{L(`${MATERIALS.length} گرید با نام‌های EN، DIN، ASTM، AISI، JIS و بازار ایران`, `${MATERIALS.length} grades with EN, DIN, ASTM, AISI, JIS and market names`)}</div>}</div>
+          </Link>; })}
+      </section>
+
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-line bg-line">
+        {[[MATERIALS.length, L('گرید متریال', 'grades')], [new Set(MATERIALS.map(m => m.family)).size, L('خانواده', 'families')], [new Set(MATERIALS.flatMap(m => m.designations.map(d => d.sys.split(' ')[0]))).size, L('سیستم نام‌گذاری', 'designation systems')], [PROFILES.length, L('سایز مقطع', 'section sizes')]].map(([n, t], i) =>
+          <div key={i} className="bg-card px-4 py-3"><div className={`code text-2xl md:text-3xl font-black ${i % 2 ? 'text-acc2' : 'text-acc'}`}>{n}</div><div className="text-xs text-tx2">{t}</div></div>)}
       </section>
 
       <section className="grid lg:grid-cols-3 gap-4">

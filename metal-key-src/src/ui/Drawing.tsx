@@ -68,7 +68,7 @@ export function SectionDrawing({ built, props, values, highlight, onHover, onPic
     setPan(([x, y]) => [x - (e.clientX - drag.current![0]) * k, y - (e.clientY - drag.current![1]) * k]); drag.current = [e.clientX, e.clientY];
   };
   return (
-    <div className="relative rounded-lg overflow-hidden border border-line" style={{ background: 'var(--draw-bg)', ['--hl' as any]: '#20C7B5' }}>
+    <div className="relative rounded-lg overflow-hidden border border-line" style={{ background: 'var(--draw-bg)', ['--hl' as any]: '#C0398F' }}>
       <svg ref={svgRef} id={id} xmlns="http://www.w3.org/2000/svg" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} width="100%" height={height} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (drag.current = null)} style={{ touchAction: 'none', display: 'block' }}>
         <defs>
           <marker id={`${id}-ar`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth"><path d="M0 1.5L10 5L0 8.5z" fill="context-stroke" /></marker>

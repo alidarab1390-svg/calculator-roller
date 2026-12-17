@@ -6,7 +6,7 @@ import { useL } from '../store/settings';
 import { Card, Chip, Field, KV, Note, PageHead } from '../ui/kit';
 import { downloadText, toCSV, useFmt } from '../ui/format';
 
-const COLORS = ['#20C7B5', '#3694FF', '#F97316', '#A78BFA', '#F59E0B', '#EC4899', '#22C55E', '#94A3B8'];
+const COLORS = ['#B0498F', '#C27A32', '#3694FF', '#22A06B', '#E0B020', '#7C5CC4', '#E05A6A', '#94A3B8'];
 export default function Cutting() {
   const L = useL(); const f = useFmt();
   const [stock, setStock] = useState('6000'), [kerf, setKerf] = useState('3'), [trim, setTrim] = useState('0'), [offcuts, setOffcuts] = useState(''), [price, setPrice] = useState(''), [kgm, setKgm] = useState('');

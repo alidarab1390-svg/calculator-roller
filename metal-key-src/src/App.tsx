@@ -5,6 +5,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { NAV, MOBILE_NAV } from './nav';
 import { applyLang, applyTheme, useL, useSettings } from './store/settings';
 import { Logo, AsarollWordmark } from './ui/Logo';
+import { PrintHeader, PrintFooter } from './ui/PrintFrame';
 import { DB_DATE, DB_VERSION } from './data';
 import { CommandPalette } from './ui/CommandPalette';
 import Dashboard from './pages/Dashboard';
@@ -57,7 +58,7 @@ export default function App() {
         </button>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 shrink-0 flex items-center gap-2 px-3 md:px-5 border-b border-line bg-bg/80 backdrop-blur z-20">
+        <header className="no-print h-14 shrink-0 flex items-center gap-2 px-3 md:px-5 border-b border-line bg-bg/80 backdrop-blur z-20">
           <div className="lg:hidden flex items-center gap-2 ltr"><AsarollWordmark height={17} /><span className="text-[11px] font-bold text-acc hidden min-[360px]:inline">METAL KEY</span></div>
           <button onClick={() => setPalette(true)} className="hidden md:flex items-center gap-2 h-9 px-3 rounded-lg border border-line bg-bg2 text-tx2 text-sm w-[340px] hover:border-acc/50">
             <Search size={15} /><span className="flex-1 text-start">{L('جستجوی سریع…', 'Quick search…')}</span><kbd className="code text-[10px] border border-line rounded px-1.5">Ctrl K</kbd>
@@ -76,6 +77,7 @@ export default function App() {
         </div>}
         <main className="flex-1 overflow-y-auto scroll-thin">
           <div className="max-w-[1500px] mx-auto px-3 md:px-6 py-5 pb-28 lg:pb-10">
+            <PrintHeader />
             <Suspense fallback={<div className="muted p-10 text-center">{L('در حال بارگذاری…', 'Loading…')}</div>}>
               <Routes>
                 <Route path="/" element={<Dashboard openPalette={() => setPalette(true)} />} />
@@ -83,6 +85,7 @@ export default function App() {
                 <Route path="*" element={<div className="muted p-10 text-center">{L('صفحه پیدا نشد', 'Page not found')}</div>} />
               </Routes>
             </Suspense>
+            <PrintFooter />
           </div>
         </main>
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-bg2/95 backdrop-blur pb-safe">
