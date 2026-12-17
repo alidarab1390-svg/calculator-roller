@@ -2,8 +2,8 @@ export interface FamilyNode { id: string; fa: string; en: string; children?: Fam
 const n = (id: string, fa: string, en: string, children?: FamilyNode[]): FamilyNode => ({ id, fa, en, children });
 export const FAMILY_TREE: FamilyNode[] = [
   n('ferrous', 'فلزات آهنی', 'Ferrous metals', [
-    n('carbon', 'فولادهای کربنی', 'Carbon steels', [n('structural', 'فولاد ساختمانی', 'Structural steel'), n('qt-carbon', 'کربنی عملیات‌حرارتی‌پذیر', 'Carbon steel for Q&T'), n('plain-carbon', 'کربنی عمومی (SAE/AISI)', 'Plain carbon (SAE)')]),
-    n('alloy', 'فولادهای آلیاژی', 'Alloy steels', [n('qt-alloy', 'آلیاژی عملیات‌حرارتی‌پذیر', 'Alloy Q&T steel'), n('case', 'سمانته', 'Case hardening'), n('bearing', 'بلبرینگ', 'Bearing steel'), n('spring', 'فنر', 'Spring steel')]),
+    n('carbon', 'فولادهای کربنی', 'Carbon steels', [n('structural', 'فولاد ساختمانی', 'Structural steel'), n('qt-carbon', 'کربنی عملیات‌حرارتی‌پذیر', 'Carbon steel for Q&T'), n('plain-carbon', 'کربنی عمومی (SAE/AISI)', 'Plain carbon (SAE)'), n('pipe', 'لوله، اتصالات و پروفیل توخالی', 'Pipe, fittings & hollow sections'), n('pressure', 'ورق مخزن تحت فشار', 'Pressure vessel plate')]),
+    n('alloy', 'فولادهای آلیاژی', 'Alloy steels', [n('qt-alloy', 'آلیاژی عملیات‌حرارتی‌پذیر', 'Alloy Q&T steel'), n('case', 'سمانته', 'Case hardening'), n('bearing', 'بلبرینگ', 'Bearing steel'), n('spring', 'فنر', 'Spring steel'), n('creep', 'کروم‌مولیبدن دمای بالا (لوله و دیگ بخار)', 'Cr-Mo creep resistant')]),
     n('special', 'فولادهای خاص', 'Special steels', [n('wear', 'ضدسایش', 'Wear resistant'), n('mn', 'منگنزی آستنیتی', 'Austenitic manganese')]),
     n('tool', 'فولادهای ابزار', 'Tool steels', [n('cold-work', 'سردکار', 'Cold work'), n('hot-work', 'گرمکار', 'Hot work'), n('mold', 'قالب پلاستیک', 'Plastic mould')]),
     n('stainless', 'فولادهای زنگ‌نزن', 'Stainless steels', [n('austenitic', 'آستنیتی', 'Austenitic'), n('ferritic', 'فریتی', 'Ferritic'), n('martensitic', 'مارتنزیتی', 'Martensitic'), n('duplex', 'دوفازی', 'Duplex')]),

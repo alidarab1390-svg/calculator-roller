@@ -176,3 +176,24 @@ describe('grade finder similarity', () => {
     expect(similarity(a, hardox, W).rank).toBeLessThan(similarity(a, x4140, W).rank);
   });
 });
+
+describe('pipe & pressure grades (2026-12-17)', () => {
+  it('search finds A106 / A53 / API 5L / P235GH / TP316L', async () => {
+    const { searchAll } = await import('../src/data/index');
+    const top = (q: string) => searchAll(q).filter((h: any) => h.item.kind === 'material').slice(0, 3).map((h: any) => h.item.m.id);
+    expect(top('A106')).toContain('a106b');
+    expect(top('a106 b')[0]).toBe('a106b');
+    expect(top('A53')).toContain('a53b');
+    expect(top('API 5L X52')).toContain('api5l-x52');
+    expect(top('St35.8')).toContain('p235gh');
+    expect(top('TP316L')).toContain('316l');
+  });
+  it('every material source and equivalence id resolves', async () => {
+    const { SOURCES } = await import('../src/data/sources');
+    const { EQUIVALENCES } = await import('../src/data/equivalents');
+    const ids = new Set(MATERIALS.map(m => m.id));
+    expect(ids.size).toBe(MATERIALS.length);
+    for (const m of MATERIALS) { if (m.chem) expect(SOURCES[m.chem.source], m.id).toBeTruthy(); for (const x of m.mech ?? []) expect(SOURCES[x.source], m.id).toBeTruthy(); }
+    for (const e of EQUIVALENCES) { expect(ids.has(e.a), e.a).toBe(true); expect(ids.has(e.b), e.b).toBe(true); }
+  });
+});
