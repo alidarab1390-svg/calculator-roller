@@ -23,6 +23,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Keeps the same debug signing key between builds (while the cache lives), so updates install over the old app.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: tankhah-debug-keystore-v1
+
       - name: Build APK
         env:
           TANKHAH_KEYSTORE_B64: ${{ secrets.TANKHAH_KEYSTORE_B64 }}
