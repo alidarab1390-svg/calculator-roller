@@ -1,6 +1,6 @@
 package ir.tankhah.app
 
-/** Reads Iranian bank SMS texts. Pure Kotlin. */
+/** Reads Iranian bank SMS texts, in one line or many. Pure Kotlin. */
 object SmsParser {
     data class Result(
         val deposit: Boolean,
@@ -23,69 +23,64 @@ object SmsParser {
         if (address.isNullOrBlank()) return false
         val a = normSender(address)
         return configured.split(',', '،', '\n', ';').map { normSender(it) }.filter { it.isNotEmpty() }
-            .any { a.startsWith(it) || a == it }
+            .any { a.startsWith(it) }
     }
 
-    private val depositWords = listOf("واریز", "بستانکار", "افزایش", "انتقال به", "دریافت", "شارژ حساب", "شارژ کارت", "سپرده گذاری")
+    private val depositWords = listOf("واریز", "بستانکار", "افزایش", "انتقال به", "دریافت", "شارژ حساب", "سپرده گذاری")
     private val expenseWords = listOf("برداشت", "خرید", "پرداخت", "بدهکار", "کسر", "انتقال از", "کارت به کارت", "انتقال", "قبض", "شارژ")
     private val balanceWords = listOf("مانده", "موجودی", "ماند")
-    private val num = Regex("([+-]?)\\s*(\\d{3,15})\\s*([+-]?)")
+    private val idWords = listOf("کارت", "حساب", "شماره", "کد", "پیگیری", "مرجع", "ترمینال", "پایانه", "رمز")
+    private val num = Regex("([+-]?)[ \\t]*(\\d{3,15})([ \\t]*[+-](?![ \\t]*\\d))?")
 
     fun parse(body0: String, amountsInRial: Boolean): Result? {
         val body = Money.normalize(body0).replace('\r', '\n')
-        val lines = body.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
         var amount: Long? = null
         var deposit: Boolean? = null
         var balance: Long? = null
-
         fun toToman(v: Long) = if (amountsInRial) v / 10 else v
 
-        for (line in lines) {
-            val isBalance = balanceWords.any { line.contains(it) }
-            val m = num.find(line) ?: continue
-            val v = m.groupValues[2].toLongOrNull() ?: continue
-            if (looksLikeDateOrCard(line, m.groupValues[2])) continue
-            if (isBalance) {
+        var prevEnd = 0
+        for (m in num.findAll(body)) {
+            val start = m.range.first
+            val lineStart = body.lastIndexOf('\n', start).let { if (it < 0) 0 else it + 1 }
+            // The words that stand right before this number (since the previous number or the line start).
+            val context = body.substring(maxOf(prevEnd, lineStart), start)
+            prevEnd = m.range.last + 1
+            val digits = m.groupValues[2]
+            val v = digits.toLongOrNull() ?: continue
+            val after = body.substring(m.range.last + 1).trimStart().firstOrNull()
+            if (after == '/' || after == ':' || after == '*') continue
+            if (body.substring(lineStart, start).trimEnd().endsWith("/")) continue
+            if (balanceWords.any { context.contains(it) }) {
                 if (balance == null) balance = toToman(v)
                 continue
             }
-            if (amount == null) {
-                val sign = m.groupValues[1].ifEmpty { m.groupValues[3] }
-                val d = when {
-                    sign == "+" -> true
-                    sign == "-" -> false
-                    depositWords.any { line.contains(it) } -> true
-                    expenseWords.any { line.contains(it) } -> false
-                    else -> null
-                }
-                if (d != null || line.contains("مبلغ")) {
-                    amount = toToman(v)
-                    deposit = d
-                }
+            if (amount != null) continue
+            val hasMoneyWord = context.contains("مبلغ")
+            if (idWords.any { context.contains(it) } && !hasMoneyWord &&
+                depositWords.none { context.contains(it) } && expenseWords.none { context.contains(it) && it != "شارژ" }
+            ) continue
+            val sign = m.groupValues[1].ifEmpty { m.groupValues[3].trim() }
+            val d = when {
+                sign == "+" -> true
+                sign == "-" -> false
+                depositWords.any { context.contains(it) } -> true
+                expenseWords.any { context.contains(it) } -> false
+                else -> null
+            }
+            if (d != null || hasMoneyWord) {
+                amount = toToman(v)
+                deposit = d
             }
         }
         if (amount == null || amount <= 0) return null
-        val whole = body
-        val dep = deposit ?: when {
-            depositWords.any { whole.contains(it) } && expenseWords.none { whole.contains(it) } -> true
-            else -> false
-        }
+        val dep = deposit ?: (depositWords.any { body.contains(it) } && expenseWords.none { body.contains(it) })
         val title = when {
             dep -> "واریز به تنخواه (پیامک)"
-            whole.contains("خرید") -> "خرید با کارت (پیامک)"
-            whole.contains("انتقال") || whole.contains("کارت به کارت") -> "انتقال وجه (پیامک)"
+            body.contains("خرید") -> "خرید با کارت (پیامک)"
+            body.contains("انتقال") || body.contains("کارت به کارت") -> "انتقال وجه (پیامک)"
             else -> "برداشت (پیامک)"
         }
         return Result(dep, amount, balance, title)
-    }
-
-    private fun looksLikeDateOrCard(line: String, digits: String): Boolean {
-        if (Regex("\\d{2,4}/\\d{1,2}/\\d{1,2}").containsMatchIn(line) && digits.length <= 4) return true
-        if (Regex("\\d{1,2}:\\d{2}").containsMatchIn(line) && digits.length <= 4) return true
-        val l = line
-        if ((l.contains("کارت") || l.contains("حساب") || l.contains("شماره")) && !l.contains("مبلغ") &&
-            depositWords.none { l.contains(it) } && expenseWords.none { l.contains(it) && it != "کارت به کارت" }
-        ) return true
-        return false
     }
 }

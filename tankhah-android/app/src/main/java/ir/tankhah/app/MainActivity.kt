@@ -33,12 +33,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sms
@@ -328,7 +328,7 @@ fun HomeScreen(
             }
             if (shown.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.ReceiptLong, null, Modifier.size(48.dp), tint = Soft)
+                    Icon(Icons.AutoMirrored.Filled.ReceiptLong, null, Modifier.size(48.dp), tint = Soft)
                     Spacer(Modifier.height(8.dp))
                     Text(if (all.isEmpty()) "هنوز چیزی ثبت نشده. اول مبلغ شارژ تنخواه را با «واریز» ثبت کنید." else "موردی پیدا نشد", color = Soft)
                 }
@@ -408,7 +408,7 @@ fun TxnRow(t: Txn, onClick: () -> Unit) {
                     model = receiptFile(ctx, t.image), contentDescription = "رسید",
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                 ) else Icon(
-                    if (t.type == DEPOSIT) Icons.Default.AccountBalanceWallet else if (t.source == SRC_SMS) Icons.Default.Sms else Icons.Default.ReceiptLong,
+                    if (t.type == DEPOSIT) Icons.Default.AccountBalanceWallet else if (t.source == SRC_SMS) Icons.Default.Sms else Icons.AutoMirrored.Filled.ReceiptLong,
                     null, tint = if (t.type == DEPOSIT) Green else Teal,
                 )
             }
@@ -575,7 +575,7 @@ fun EditScreen(id: Long, type0: Int, autoPhoto: Boolean, onDone: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(if (orig == null) (if (type == DEPOSIT) "واریز / شارژ تنخواه" else "ثبت هزینه") else "ویرایش") },
-                navigationIcon = { IconButton(onClick = { cancel() }) { Icon(Icons.Default.ArrowForward, "بازگشت") } },
+                navigationIcon = { IconButton(onClick = { cancel() }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "بازگشت") } },
                 actions = { if (orig != null) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "حذف") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal, titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
             )
@@ -707,7 +707,7 @@ fun SettingsScreen(version: Int, onDone: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("تنظیمات") },
-                navigationIcon = { IconButton(onClick = { persist(); onDone() }) { Icon(Icons.Default.ArrowForward, "بازگشت") } },
+                navigationIcon = { IconButton(onClick = { persist(); onDone() }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "بازگشت") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Teal, titleContentColor = Color.White, navigationIconContentColor = Color.White),
             )
         },
