@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tankhah" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#0F4C5C</item>
+        <item name="android:windowBackground">#F4F6F8</item>
+    </style>
+    <color name="ink">#14202B</color>
+    <color name="soft">#5B6B78</color>
+    <color name="teal">#0F4C5C</color>
+    <color name="red">#C62828</color>
+    <color name="green">#2E7D32</color>
+</resources>

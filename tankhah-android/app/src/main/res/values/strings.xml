@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تنخواه گردان</string>
+    <string name="widget_name">تنخواه</string>
+    <string name="widget_desc">مانده تنخواه و ثبت سریع هزینه، رسید، صوتی و واریز</string>
+</resources>

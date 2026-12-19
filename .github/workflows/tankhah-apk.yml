@@ -1,0 +1,43 @@
+name: Tankhah Android APK
+
+on:
+  push:
+    paths:
+      - "tankhah-android/**"
+      - ".github/workflows/tankhah-apk.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tankhah-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        env:
+          TANKHAH_KEYSTORE_B64: ${{ secrets.TANKHAH_KEYSTORE_B64 }}
+          TANKHAH_KEYSTORE_PASSWORD: ${{ secrets.TANKHAH_KEYSTORE_PASSWORD }}
+          TANKHAH_KEY_ALIAS: ${{ secrets.TANKHAH_KEY_ALIAS }}
+          TANKHAH_KEY_PASSWORD: ${{ secrets.TANKHAH_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk tankhah.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tankhah-apk
+          path: tankhah-android/tankhah.apk
+          if-no-files-found: error
