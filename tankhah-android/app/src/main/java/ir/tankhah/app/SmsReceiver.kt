@@ -76,10 +76,13 @@ class SmsReceiver : BroadcastReceiver() {
             try {
                 var changed = false
                 parts.groupBy { it.originatingAddress ?: "" }.forEach { (addr, msgs) ->
-                    if (!SmsParser.senderAllowed(addr, prefs.senders)) return@forEach
+                    val allowed = SmsParser.senderAllowed(addr, prefs.senders)
+                    android.util.Log.d("TankhahSms", "sender allowed=$allowed")
+                    if (!allowed) return@forEach
                     val body = msgs.joinToString("") { it.messageBody ?: "" }
                     val at = msgs.first().timestampMillis.takeIf { it > 0 } ?: System.currentTimeMillis()
                     val out = SmsImport.handle(ctx, body, at)
+                    android.util.Log.d("TankhahSms", "result=$out")
                     if (out != SmsImport.Outcome.SKIPPED) {
                         changed = true
                         QuickNotification.smsAdded(ctx, body, out == SmsImport.Outcome.MATCHED)

@@ -12,8 +12,6 @@ adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 adb install -r "$APK" || { echo "FAIL: install"; exit 1; }
 for p in RECEIVE_SMS READ_SMS POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p || true; done
 
-adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
-adb shell am force-stop $PKG
 # Configure the bank sender (as the Settings screen would).
 adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/tankhah.xml'" <<'EOF'
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
@@ -25,12 +23,16 @@ adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/tankha
 </map>
 EOF
 adb logcat -c
+# Open once (a freshly installed app gets no broadcasts until it is opened), then leave it.
+adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
+adb shell input keyevent KEYCODE_HOME; sleep 2
 
 # A deposit and an expense from the bank, and one message from someone else that must be ignored.
 adb emu sms send 98700070 "بانک ملت واریز:+50,000,000 مانده:52,000,000"; sleep 4
 adb emu sms send 98700070 "خرید مبلغ:2,500,000 مانده:49,500,000"; sleep 4
 adb emu sms send 09121234567 "برداشت:9,990,000 مانده:1"; sleep 6
 
+adb logcat -d -s TankhahSms
 adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 5
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 UI=$(dump)
@@ -71,6 +73,7 @@ set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 
 adb shell input text "120000"; sleep 1
 tap "ذخیره"; sleep 3
 UI=$(dump)
+echo "$UI" | grep -o 'text="[^"]*"' | head -8
 echo "$UI" | grep -q '۴٬۶۳۰٬۰۰۰' && ok "manual expense saved, balance 4,630,000" || bad "manual expense"
 
 adb shell screencap -p /sdcard/home.png && adb pull /sdcard/home.png ../smoke-home.png >/dev/null
