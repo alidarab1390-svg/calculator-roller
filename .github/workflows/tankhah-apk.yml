@@ -23,11 +23,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Keeps the same debug signing key between builds (while the cache lives), so updates install over the old app.
+      # Keeps one signing key between builds (while the cache lives), so updates install over the old app.
+      # A key in the TANKHAH_KEYSTORE_B64 secret, if set, is used instead.
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: tankhah-debug-keystore-v1
+          path: tankhah-android/ci-key/ci.jks
+          key: tankhah-ci-keystore-v1
+
+      - name: Make the signing key if there is none
+        run: |
+          mkdir -p ci-key
+          [ -f ci-key/ci.jks ] || keytool -genkeypair -keystore ci-key/ci.jks -storepass android -keypass android \
+            -alias tankhah -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tankhah"
 
       - name: Build APK
         env:
@@ -35,6 +42,7 @@ jobs:
           TANKHAH_KEYSTORE_PASSWORD: ${{ secrets.TANKHAH_KEYSTORE_PASSWORD }}
           TANKHAH_KEY_ALIAS: ${{ secrets.TANKHAH_KEY_ALIAS }}
           TANKHAH_KEY_PASSWORD: ${{ secrets.TANKHAH_KEY_PASSWORD }}
+          TANKHAH_CI_KEYSTORE: ${{ github.workspace }}/tankhah-android/ci-key/ci.jks
         run: ./gradlew --no-daemon assembleRelease assembleDebug
 
       - name: Name the APK

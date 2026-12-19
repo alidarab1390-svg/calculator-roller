@@ -28,6 +28,7 @@ android {
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
 
+    val ciKs = System.getenv("TANKHAH_CI_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         if (ksB64 != null) {
             create("fixed") {
@@ -36,13 +37,21 @@ android {
                 keyAlias = System.getenv("TANKHAH_KEY_ALIAS")
                 keyPassword = System.getenv("TANKHAH_KEY_PASSWORD")
             }
+        } else if (ciKs != null) {
+            // Key made and cached by the GitHub workflow; not a secret, it only keeps updates installable.
+            create("fixed") {
+                storeFile = ciKs
+                storePassword = "android"
+                keyAlias = "tankhah"
+                keyPassword = "android"
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (ksB64 != null) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("fixed") ?: signingConfigs.getByName("debug")
         }
     }
 
