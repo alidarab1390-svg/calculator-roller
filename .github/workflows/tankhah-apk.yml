@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: tankhah-android
@@ -89,3 +91,20 @@ jobs:
             smoke-home.png
             smoke-export.xlsx
           if-no-files-found: ignore
+
+      # Only builds that passed the emulator test get the direct download links.
+      - name: Publish the APKs as a release (direct download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tankhah-latest
+          name: تنخواه گردان — آخرین نسخه
+          body: |
+            دانلود مستقیم:
+            - tankhah-lite.apk (پیشنهادی، بدون اجازه پیامک)
+            - tankhah-full.apk (خواندن خودکار پیامک بانک؛ ممکن است Play Protect هشدار دهد)
+            ساخت شماره ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: |
+            tankhah-android/tankhah-lite.apk
+            tankhah-android/tankhah-full.apk
