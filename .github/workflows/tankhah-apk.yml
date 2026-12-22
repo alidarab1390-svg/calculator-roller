@@ -43,15 +43,24 @@ jobs:
           TANKHAH_KEY_ALIAS: ${{ secrets.TANKHAH_KEY_ALIAS }}
           TANKHAH_KEY_PASSWORD: ${{ secrets.TANKHAH_KEY_PASSWORD }}
           TANKHAH_CI_KEYSTORE: ${{ github.workspace }}/tankhah-android/ci-key/ci.jks
-        run: ./gradlew --no-daemon assembleRelease assembleDebug
+        run: ./gradlew --no-daemon assembleLiteRelease assembleFullRelease assembleFullDebug
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk tankhah.apk
+      - name: Name the APKs, check that lite asks for no SMS permission
+        run: |
+          cp app/build/outputs/apk/lite/release/app-lite-release.apk tankhah-lite.apk
+          cp app/build/outputs/apk/full/release/app-full-release.apk tankhah-full.apk
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          echo "lite:"; $AAPT dump permissions tankhah-lite.apk
+          echo "full:"; $AAPT dump permissions tankhah-full.apk
+          if $AAPT dump permissions tankhah-lite.apk | grep -q SMS; then echo "lite asks for SMS"; exit 1; fi
+          $AAPT dump permissions tankhah-full.apk | grep -q RECEIVE_SMS
 
       - uses: actions/upload-artifact@v4
         with:
           name: tankhah-apk
-          path: tankhah-android/tankhah.apk
+          path: |
+            tankhah-android/tankhah-lite.apk
+            tankhah-android/tankhah-full.apk
           if-no-files-found: error
 
       - name: Enable KVM

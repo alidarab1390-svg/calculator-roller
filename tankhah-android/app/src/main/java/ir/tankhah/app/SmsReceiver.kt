@@ -38,6 +38,28 @@ object SmsImport {
         }
     }
 
+    data class Shared(val id: Long, val bank: Boolean, val again: Boolean, val txn: Txn?)
+
+    /**
+     * Text that the person shared into the app or pasted (a bank SMS, or any note such as
+     * "ناهار دویست هزار"). A bank SMS is read like one that came in by itself; other text becomes
+     * an entry to complete. The person chose the message, so no sender check applies here.
+     */
+    fun fromText(ctx: Context, text0: String): Shared {
+        val text = text0.trim().take(2000)
+        val db = Db.get(ctx)
+        db.findBySms(text)?.let { return Shared(it.id, true, true, it) }
+        val now = System.currentTimeMillis()
+        if (SmsParser.parse(text, Prefs(ctx).smsInRial) != null) {
+            handle(ctx, text, now)
+            val row = db.findBySms(text)
+            return Shared(row?.id ?: 0, true, false, row)
+        }
+        val t = txnFromVoice(text).copy(source = SRC_MANUAL, note = text)
+        val id = db.save(t)
+        return Shared(id, false, false, t.copy(id = id))
+    }
+
     /** Reads earlier messages of the configured senders from the inbox (last [days] days). */
     fun importInbox(ctx: Context, days: Int = 60): Pair<Int, Int> {
         if (ctx.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) return 0 to 0

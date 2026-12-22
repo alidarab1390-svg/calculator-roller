@@ -55,12 +55,26 @@ android {
         }
     }
 
+    // lite: no SMS permission, so Play Protect does not block the install; bank SMS come in by Share or paste.
+    // full: also reads the bank's SMS by itself (some phones block installing it).
+    flavorDimensions += "sms"
+    productFlavors {
+        create("lite") {
+            dimension = "sms"
+            buildConfigField("boolean", "SMS_PERMISSION", "false")
+        }
+        create("full") {
+            dimension = "sms"
+            buildConfigField("boolean", "SMS_PERMISSION", "true")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Emulator smoke test: install, feed bank SMS, open the app, export PDF and Excel.
 set -u
-APK=app/build/outputs/apk/debug/app-debug.apk
+APK=app/build/outputs/apk/full/debug/app-full-debug.apk
 PKG=ir.tankhah.app
 fail=0
 ok() { echo "PASS: $*"; }
@@ -76,6 +76,25 @@ UI=$(dump)
 echo "$UI" | grep -o 'text="[^"]*"' | head -8
 echo "$UI" | grep -q '۴٬۶۳۰٬۰۰۰' && ok "manual expense saved, balance 4,630,000" || bad "manual expense"
 
+# A bank SMS shared into the app (the way the lite version gets them).
+share() { adb shell "am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '$1' -n $PKG/.MainActivity" >/dev/null; sleep 4; }
+share "بانک ملت واریز:+10,000,000 مانده:59,000,000"
+UI=$(dump)
+echo "$UI" | grep -q '۵٬۶۳۰٬۰۰۰' && ok "shared SMS read, balance 5,630,000" || bad "shared SMS"
+share "بانک ملت واریز:+10,000,000 مانده:59,000,000"
+UI=$(dump)
+echo "$UI" | grep -q '۵٬۶۳۰٬۰۰۰' && ok "same SMS shared twice is counted once" || bad "shared twice"
+
 adb shell screencap -p /sdcard/home.png && adb pull /sdcard/home.png ../smoke-home.png >/dev/null
 if adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" -A20; then bad "crash in logcat"; else ok "no crash"; fi
+
+# The lite release (no SMS permission) installs and takes a shared SMS.
+adb uninstall $PKG >/dev/null
+adb install -r tankhah-lite.apk && ok "lite installs" || bad "lite install"
+adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
+adb logcat -c
+share "خرید مبلغ:2,500,000 مانده:49,500,000"
+UI=$(dump)
+echo "$UI" | grep -q '−۲۵۰٬۰۰۰' && ok "lite: shared SMS read" || bad "lite: shared SMS"
+if adb logcat -d | grep -E "FATAL EXCEPTION" -A20; then bad "lite crash"; else ok "lite no crash"; fi
 exit $fail

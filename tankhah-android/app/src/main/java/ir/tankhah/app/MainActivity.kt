@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Mic
@@ -143,6 +144,7 @@ sealed interface Screen {
 
 class MainActivity : ComponentActivity() {
     private val action = mutableStateOf<String?>(null)
+    private val shared = mutableStateOf<String?>(null)
     private val version = mutableIntStateOf(0)
     private val listener: () -> Unit = { runOnUiThread { version.intValue++ } }
 
@@ -150,7 +152,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) take(intent)
         Store.listeners += listener
-        setContent { App(version.intValue, action) }
+        setContent { App(version.intValue, action, shared) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -161,6 +163,10 @@ class MainActivity : ComponentActivity() {
     private fun take(i: Intent?) {
         action.value = i?.getStringExtra(EXTRA_ACTION)
         i?.removeExtra(EXTRA_ACTION)
+        if (i?.action == Intent.ACTION_SEND) {
+            shared.value = i.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+            i.removeExtra(Intent.EXTRA_TEXT)
+        }
     }
 
     override fun onResume() {
@@ -189,7 +195,7 @@ fun Themed(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun App(version: Int, action: MutableState<String?>) {
+fun App(version: Int, action: MutableState<String?>, shared: MutableState<String?>) {
     val ctx = LocalContext.current
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     val snack = remember { SnackbarHostState() }
@@ -214,6 +220,31 @@ fun App(version: Int, action: MutableState<String?>) {
         try { voice.launch(voiceIntent("مثلاً: ناهار جلسه دویست هزار تومان")) } catch (e: ActivityNotFoundException) { noVoice(ctx) }
     }
 
+    // A bank SMS (or any note) that the person shared into the app or pasted.
+    val takeText: (String) -> Unit = { text ->
+        val r = SmsImport.fromText(ctx, text)
+        Store.changed(ctx)
+        val t = r.txn
+        if (!r.bank) {
+            screen = Screen.Edit(r.id, t?.type ?: EXPENSE, false)
+        } else {
+            screen = Screen.Home
+            val msg = when {
+                r.again -> "این پیامک قبلاً ثبت شده بود"
+                t == null -> "پیامک ثبت شد"
+                else -> (if (t.type == DEPOSIT) "واریز " else "هزینه ") + Money.toman(t.amount) + " از پیامک ثبت شد"
+            }
+            scope.launch {
+                val res = snack.showSnackbar(msg, actionLabel = "ویرایش", duration = SnackbarDuration.Long)
+                if (res == SnackbarResult.ActionPerformed && t != null) screen = Screen.Edit(t.id, t.type, false)
+            }
+        }
+    }
+    LaunchedEffect(shared.value) {
+        shared.value?.let { takeText(it) }
+        shared.value = null
+    }
+
     LaunchedEffect(action.value) {
         when (action.value) {
             ACT_EXPENSE -> screen = Screen.Edit(0, EXPENSE, false)
@@ -233,6 +264,12 @@ fun App(version: Int, action: MutableState<String?>) {
                 onEdit = { id, type, photo -> screen = Screen.Edit(id, type, photo) },
                 onSettings = { screen = Screen.Settings },
                 onVoice = startVoice,
+                onPaste = {
+                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()
+                    if (text.isNullOrBlank()) Toast.makeText(ctx, "اول متن پیامک بانک را کپی کنید", Toast.LENGTH_LONG).show()
+                    else takeText(text)
+                },
             )
             is Screen.Edit -> EditScreen(s.id, s.type, s.photo) { screen = Screen.Home }
             Screen.Settings -> SettingsScreen(version) { screen = Screen.Home }
@@ -249,6 +286,7 @@ fun HomeScreen(
     onEdit: (Long, Int, Boolean) -> Unit,
     onSettings: () -> Unit,
     onVoice: () -> Unit,
+    onPaste: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val db = Db.get(ctx)
@@ -281,6 +319,7 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("تنخواه گردان", fontWeight = FontWeight.Bold) },
                 actions = {
+                    IconButton(onClick = onPaste) { Icon(Icons.Default.ContentPaste, "چسباندن پیامک بانک") }
                     IconButton(onClick = { showExport = true }) { Icon(Icons.Default.Share, "خروجی اکسل و پی‌دی‌اف") }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "تنظیمات") }
                 },
@@ -717,6 +756,13 @@ fun SettingsScreen(version: Int, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("پیامک بانک تنخواه", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            if (!BuildConfig.SMS_PERMISSION) {
+                Text(
+                    "این نسخه برای اینکه گوشی نصبش را مسدود نکند، اجازه خواندن پیامک ندارد. پیامک بانک را در برنامه پیامک نگه دارید، «اشتراک‌گذاری» را بزنید و «تنخواه» را انتخاب کنید؛ یا متن پیامک را کپی کنید و در صفحه اصلی دکمه «چسباندن» را بزنید. مبلغ، نوع و مانده خودکار خوانده می‌شود.",
+                    fontSize = 13.sp, color = Soft,
+                )
+                SwitchRow("مبلغ پیامک‌ها به ریال است (تبدیل به تومان)", rial) { rial = it }
+            } else {
             OutlinedTextField(
                 value = senders, onValueChange = { senders = it },
                 label = { Text("شماره یا پیش‌شماره فرستنده پیامک بانک") },
@@ -746,6 +792,7 @@ fun SettingsScreen(version: Int, onDone: () -> Unit) {
                 },
                 enabled = smsGranted, modifier = Modifier.fillMaxWidth(),
             ) { Text("خواندن پیامک‌های ۶۰ روز گذشته همین شماره") }
+            }
 
             HorizontalDivider()
             Text("عمومی", fontWeight = FontWeight.Bold, fontSize = 17.sp)

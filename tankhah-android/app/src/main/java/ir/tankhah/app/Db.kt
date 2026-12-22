@@ -92,6 +92,11 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "tankhah.db",
             arrayOf(body, (near - 120_000).toString(), (near + 120_000).toString())
         ).use { it.moveToFirst() }
 
+    fun findBySms(body: String): Txn? =
+        readableDatabase.rawQuery("SELECT $cols FROM txn WHERE sms=? ORDER BY id DESC LIMIT 1", arrayOf(body)).use {
+            if (it.moveToFirst()) read(it) else null
+        }
+
     /** A hand-made entry that an SMS can confirm or complete instead of adding a duplicate. */
     fun findMatchForSms(type: Int, amount: Long, at: Long): Txn? {
         val list = all(at - 2 * 86_400_000L, at + 3_600_000L).filter { it.sms == null && it.type == type }
